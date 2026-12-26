@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent: #ea580c;
+  --stock-abundant: #10b981;
+  --stock-low: #f59e0b;
+  --stock-sold-out: #ef4444;
+}
+
+html,
+body {
+  background-color: var(--background);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* Custom Leaflet divIcon reset */
+.tengteng-pin-icon,
+.tengteng-buyer-icon {
+  background: transparent;
+  border: none;
+}
+
+/* Subtle pulse ring for buyer pin */
+@keyframes tengteng-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.tengteng-buyer-pulse {
+  animation: tengteng-pulse 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Hide scrollbars on horizontal pill bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Keep Leaflet controls clean and behind floating sheets */
+.leaflet-container {
+  font-family: inherit;
+  background: #f1f5f9;
+  z-index: 0;
+}
+
+.leaflet-top.leaflet-left {
+  top: 120px;
+}
+
+@media (min-width: 768px) {
+  .leaflet-top.leaflet-left {
+    top: 88px;
+  }
+}

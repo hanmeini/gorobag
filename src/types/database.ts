@@ -1,0 +1,219 @@
+export type UserRole = "buyer" | "vendor";
+
+export type VendorCategory =
+  | "bakso"
+  | "siomay"
+  | "mie_ayam"
+  | "tahu_bulat"
+  | "minuman"
+  | "lainnya";
+
+export type StockStatus = "abundant" | "low" | "sold_out";
+
+export type PingStatus =
+  | "pending"
+  | "accepted"
+  | "rejected"
+  | "completed"
+  | "expired";
+
+export interface Profile {
+  id: string;
+  full_name: string;
+  role: UserRole;
+  phone: string | null;
+  trust_score: number;
+  is_demo: boolean;
+  created_at: string;
+}
+
+export interface Vendor {
+  id: string;
+  owner_id: string | null;
+  cart_name: string;
+  category: VendorCategory;
+  story_bio: string;
+  is_online: boolean;
+  stock_status: StockStatus;
+  current_lat: number;
+  current_lng: number;
+  demo_step_index: number;
+  last_seen_at: string;
+  created_at: string;
+}
+
+export interface VendorMenu {
+  id: string;
+  vendor_id: string;
+  item_name: string;
+  price: number;
+  is_available: boolean;
+  created_at: string;
+}
+
+export interface PingItem {
+  menu_id: string;
+  item_name: string;
+  price: number;
+  qty: number;
+}
+
+export interface Ping {
+  id: string;
+  buyer_id: string;
+  vendor_id: string;
+  buyer_lat: number;
+  buyer_lng: number;
+  distance_meters: number;
+  items_json: PingItem[];
+  estimated_total: number;
+  note_preset: string;
+  status: PingStatus;
+  created_at: string;
+  updated_at: string;
+  vendor?: Pick<
+    Vendor,
+    "id" | "cart_name" | "category" | "current_lat" | "current_lng"
+  >;
+  has_review?: boolean;
+}
+
+export interface DemandRequest {
+  id: string;
+  buyer_id: string;
+  category: VendorCategory;
+  lat: number;
+  lng: number;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface GeofenceAlert {
+  id: string;
+  buyer_id: string;
+  category: VendorCategory;
+  target_lat: number;
+  target_lng: number;
+  radius_meters: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Review {
+  id: string;
+  ping_id: string;
+  vendor_id: string;
+  buyer_id: string;
+  rating: number;
+  quick_tags: string[];
+  created_at: string;
+}
+
+export interface NearbyVendor extends Vendor {
+  distance_meters: number;
+  menus: VendorMenu[];
+  avg_rating: number | null;
+  review_count: number;
+  top_tags: string[];
+}
+
+export interface DemandPoint {
+  lat: number;
+  lng: number;
+  category: VendorCategory;
+  weight: number;
+}
+
+export interface DemandHotspot {
+  lat: number;
+  lng: number;
+  label: string;
+  category: VendorCategory;
+  count: number;
+}
+
+export interface VendorAnalytics {
+  completed_today: number;
+  revenue_today: number;
+  avg_rating: number | null;
+  review_count: number;
+  top_areas: {
+    lat: number;
+    lng: number;
+    label: string;
+    orders: number;
+    revenue: number;
+  }[];
+}
+
+export const CATEGORY_LIST: VendorCategory[] = [
+  "bakso",
+  "siomay",
+  "mie_ayam",
+  "tahu_bulat",
+  "minuman",
+  "lainnya",
+];
+
+export const CATEGORY_LABELS: Record<VendorCategory, string> = {
+  bakso: "Bakso",
+  siomay: "Siomay",
+  mie_ayam: "Mie Ayam",
+  tahu_bulat: "Tahu Bulat",
+  minuman: "Minuman",
+  lainnya: "Lainnya",
+};
+
+export const STOCK_STATUS_META: Record<
+  StockStatus,
+  {
+    label: string;
+    shortLabel: string;
+    color: string;
+    bgClass: string;
+    textClass: string;
+    dotClass: string;
+  }
+> = {
+  abundant: {
+    label: "Masih Banyak",
+    shortLabel: "Banyak",
+    color: "#10B981",
+    bgClass: "bg-emerald-50 border-emerald-200",
+    textClass: "text-emerald-700",
+    dotClass: "bg-emerald-500",
+  },
+  low: {
+    label: "Tinggal Sedikit",
+    shortLabel: "Sedikit",
+    color: "#F59E0B",
+    bgClass: "bg-amber-50 border-amber-200",
+    textClass: "text-amber-700",
+    dotClass: "bg-amber-500",
+  },
+  sold_out: {
+    label: "Habis",
+    shortLabel: "Habis",
+    color: "#EF4444",
+    bgClass: "bg-rose-50 border-rose-200",
+    textClass: "text-rose-700",
+    dotClass: "bg-rose-500",
+  },
+};
+
+export const PING_NOTE_PRESETS = [
+  "Tunggu depan gang",
+  "Depan pagar biru",
+  "Bungkus pisah kuah",
+  "Tidak pakai pedas",
+  "Depan minimarket",
+  "Bawa uang pas",
+] as const;
+
+export const REVIEW_QUICK_TAGS = [
+  "Enak & hangat",
+  "Porsi pas",
+  "Cepat datang",
+  "Ramah",
+  "Harga terjangkau",
+] as const;

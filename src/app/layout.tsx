@@ -1,0 +1,37 @@
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import "./globals.css";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: "TengTeng — Lacak Gerobak Keliling Real-Time Semarang",
+  description:
+    "Platform real-time untuk pedagang kaki lima gerobak keliling dan pembeli di Semarang. 1-Tap Ping anti-prank, Voice TTS otomatis, Geofence Radar, dan Demand Heatmap.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: "#FFFFFF",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="id" className={plusJakartaSans.variable}>
+      <body className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F172A] antialiased overflow-x-hidden">
+        {children}
+      </body>
+    </html>
+  );
+}
