@@ -33,10 +33,10 @@ function escapeHtml(value: string): string {
 
 function createBuyerIcon(): L.DivIcon {
   return L.divIcon({
-    className: "tengteng-buyer-icon",
+    className: "geroobag-buyer-icon",
     html: `
       <div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">
-        <span class="tengteng-buyer-pulse" style="position:absolute;inset:0;border-radius:9999px;background:rgba(37,99,235,0.35);"></span>
+        <span class="geroobag-buyer-pulse" style="position:absolute;inset:0;border-radius:9999px;background:rgba(37,99,235,0.35);"></span>
         <span style="position:relative;width:16px;height:16px;border-radius:9999px;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,23,42,0.3);"></span>
       </div>
     `,
@@ -59,11 +59,11 @@ function createVendorIcon(vendor: NearbyVendor, isSelected: boolean): L.DivIcon 
   const categoryLabel = escapeHtml(CATEGORY_LABELS[vendor.category]);
 
   return L.divIcon({
-    className: "tengteng-pin-icon",
+    className: "geroobag-pin-icon",
     html: `
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;">
-        <div style="position:relative;width:${size}px;height:${size}px;border-radius:16px;background:${isSelected ? "#EA580C" : "#FFFFFF"};border:2.5px solid #EA580C;display:flex;align-items:center;justify-content:center;transition:transform 0.15s ease;${ringStyle}">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${isSelected ? "#FFFFFF" : "#EA580C"}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div style="position:relative;width:${size}px;height:${size}px;border-radius:16px;background:${isSelected ? "#00AA13" : "#FFFFFF"};border:2.5px solid #00AA13;display:flex;align-items:center;justify-content:center;transition:transform 0.15s ease;${ringStyle}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="${isSelected ? "#FFFFFF" : "#00AA13"}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 7h18l-1.5 9h-15L3 7Z" />
             <path d="M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
             <circle cx="8.5" cy="19.5" r="1.5" />
@@ -159,10 +159,10 @@ export default function VendorMap({
           center={[circle.lat, circle.lng]}
           radius={circle.radiusMeters}
           pathOptions={{
-            color: "#EA580C",
+            color: "#00AA13",
             weight: 2,
             dashArray: "6 6",
-            fillColor: "#EA580C",
+            fillColor: "#00AA13",
             fillOpacity: 0.08,
           }}
         />

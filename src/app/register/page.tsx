@@ -107,12 +107,12 @@ export default function RegisterPage() {
 
         <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EA580C] text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00AA13] text-white shadow-sm">
               <Bell className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
-                Daftar Akun TengTeng
+                Daftar Akun Geroobag
               </h1>
               <p className="text-xs text-[#475569]">
                 Satu akun untuk pembeli atau pedagang keliling
@@ -189,7 +189,7 @@ export default function RegisterPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Contoh: Budi Santoso"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#EA580C] focus:bg-white"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#00AA13] focus:bg-white"
                 />
               </div>
             </div>
@@ -211,7 +211,7 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#EA580C] focus:bg-white"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#00AA13] focus:bg-white"
                 />
               </div>
             </div>
@@ -234,7 +234,7 @@ export default function RegisterPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#EA580C] focus:bg-white"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#00AA13] focus:bg-white"
                 />
               </div>
             </div>
@@ -255,7 +255,7 @@ export default function RegisterPage() {
                     value={cartName}
                     onChange={(e) => setCartName(e.target.value)}
                     placeholder="Contoh: Bakso Malang Pak Budi"
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#EA580C]"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#00AA13]"
                   />
                 </div>
                 <div>
@@ -271,7 +271,7 @@ export default function RegisterPage() {
                     onChange={(e) =>
                       setCategory(e.target.value as VendorCategory)
                     }
-                    className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#EA580C]"
+                    className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#00AA13]"
                   >
                     {CATEGORY_LIST.map((cat) => (
                       <option key={cat} value={cat}>
@@ -286,7 +286,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EA580C] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C] disabled:opacity-60"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#00AA13] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#00880F] disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Buat Akun {role === "vendor" ? "Pedagang" : "Pembeli"}
@@ -297,7 +297,7 @@ export default function RegisterPage() {
             Sudah punya akun?{" "}
             <Link
               href="/login"
-              className="font-semibold text-[#EA580C] hover:underline"
+              className="font-semibold text-[#00AA13] hover:underline"
             >
               Masuk di sini
             </Link>

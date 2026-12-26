@@ -81,14 +81,14 @@ export default function JudgeDemoPanel({
   return (
     <aside
       aria-label="Mode Demo Juri"
-      className={`fixed right-3 bottom-[134px] z-20 w-[224px] rounded-2xl border border-[#EA580C]/40 bg-white/95 shadow-lg backdrop-blur md:right-5 md:bottom-[138px] ${className}`}
+      className={`fixed right-3 bottom-[134px] z-20 w-[224px] rounded-2xl border border-[#00AA13]/40 bg-white/95 shadow-lg backdrop-blur md:right-5 md:bottom-[138px] ${className}`}
     >
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
         className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
       >
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#EA580C]">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#00AA13]">
           <Sparkles className="h-3.5 w-3.5" />
           Mode Demo Juri
         </span>
@@ -114,7 +114,7 @@ export default function JudgeDemoPanel({
             type="button"
             disabled={busy !== null}
             onClick={() => void handleStep()}
-            className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#EA580C] px-3 text-xs font-bold text-white hover:bg-[#C2410C] disabled:opacity-60"
+            className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#00AA13] px-3 text-xs font-bold text-white hover:bg-[#00880F] disabled:opacity-60"
           >
             {busy === "step" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

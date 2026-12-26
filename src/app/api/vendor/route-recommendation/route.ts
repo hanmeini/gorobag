@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
         const osrmRes = await fetch(osrmUrl, {
           signal: AbortSignal.timeout(3500),
           headers: {
-            "User-Agent": "TengTeng-Semarang-App/1.0",
+            "User-Agent": "Geroobag-Semarang-App/1.0",
           },
         });
 

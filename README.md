@@ -1,6 +1,6 @@
-# TengTeng — Real-Time Street Food Cart Tracker (ITC 9.0 UDINUS 2027)
+# Geroobag — Real-Time Street Food Cart Tracker (ITC 9.0 UDINUS 2027)
 
-**TengTeng** adalah aplikasi web *full-stack mobile-first* yang menghubungkan **pedagang kaki lima (PKL) gerobak keliling** dan **pembeli di sekitar Semarang** secara *real-time* — dilengkapi 1-Tap Ping anti-prank, suara panggilan otomatis Bahasa Indonesia (*Voice TTS*) untuk pedagang yang sedang mendorong gerobak, *Geofence Radar Alert*, status stok 1-ketuk, dan *Demand Heatmap* anonim (**"Lagi Pengen"**).
+**Geroobag** adalah aplikasi web *full-stack mobile-first* yang menghubungkan **pedagang kaki lima (PKL) gerobak keliling** dan **pembeli di sekitar Semarang** secara *real-time* — dilengkapi 1-Tap Ping anti-prank, suara panggilan otomatis Bahasa Indonesia (*Voice TTS*) untuk pedagang yang sedang mendorong gerobak, *Geofence Radar Alert*, status stok 1-ketuk, dan *Demand Heatmap* anonim (**"Lagi Pengen"**).
 
 ---
 
@@ -10,7 +10,7 @@
 - **Peta Gerobak Real-Time (Guest-Friendly):** Peta interaktif Semarang (Leaflet + CartoDB Voyager) dengan pin SVG kustom & filter kategori tanpa perlu login untuk melihat gerobak aktif.
 - **1-Tap Ping & Anti-Prank Server Guard:** Panggil gerobak dengan preset catatan cepat. Server (`/api/pings`) memvalidasi jarak Haversine (`<= 1000 m`), status stok (`!= 'sold_out'`), batas 1 panggilan aktif, maks. 3 panggilan/jam, skor kepercayaan (`trust_score >= 50`), serta menghitung total estimasi langsung dari harga database.
 - **Live Ping Status & Ulasan Cepat:** Pantau status panggilan (*Menunggu → Pedagang Menuju Lokasi → Selesai*) via Supabase Realtime dan beri ulasan 1-ketuk pasca transaksi.
-- **Geofence Radar Alert:** Setel kategori jajanan & radius (300m / 400m / 500m). Bunyi lonceng Web Audio (*teng-teng*) otomatis berbunyi sekali ketika gerobak yang sesuai masuk ke radius Anda.
+- **Geofence Radar Alert:** Setel kategori jajanan & radius (300m / 400m / 500m). Bunyi lonceng gerobak Web Audio otomatis berbunyi sekali ketika gerobak yang sesuai masuk ke radius Anda.
 - **“Lagi Pengen” (Anonim):** Kirim sinyal permintaan kategori makanan di lokasi Anda (rate limit 1× per kategori per jam; koordinat disamarkan ~110 m saat ditampilkan di heatmap).
 
 ### Sisi Pedagang (`/vendor`)

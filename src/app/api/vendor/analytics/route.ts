@@ -41,8 +41,13 @@ export async function GET() {
       );
     }
 
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
+    // Start of today in WIB (UTC+7), independent of server timezone.
+    const nowMs = Date.now();
+    const wibNow = new Date(nowMs + 7 * 60 * 60 * 1000);
+    const startOfToday = new Date(
+      Date.UTC(wibNow.getUTCFullYear(), wibNow.getUTCMonth(), wibNow.getUTCDate()) -
+        7 * 60 * 60 * 1000
+    );
 
     const [{ data: completedPings }, { data: reviews }] = await Promise.all([
       supabase

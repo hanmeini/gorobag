@@ -99,7 +99,7 @@ export default function GeofenceRadarDrawer({
       <div className="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-t-3xl border border-[#E2E8F0] bg-white p-5 shadow-2xl sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-50 text-[#EA580C] border border-orange-200">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-green-50 text-[#00AA13] border border-green-200">
               <Radar className="h-5 w-5" />
             </div>
             <div>
@@ -135,7 +135,7 @@ export default function GeofenceRadarDrawer({
                   onClick={() => setCategory(cat)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     category === cat
-                      ? "border-[#EA580C] bg-[#EA580C] text-white"
+                      ? "border-[#00AA13] bg-[#00AA13] text-white"
                       : "border-[#E2E8F0] bg-white text-[#0F172A]"
                   }`}
                 >
@@ -171,7 +171,7 @@ export default function GeofenceRadarDrawer({
             type="button"
             disabled={saving}
             onClick={() => void handleCreateAlert()}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EA580C] text-sm font-bold text-white hover:bg-[#C2410C] disabled:opacity-60"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#00AA13] text-sm font-bold text-white hover:bg-[#00880F] disabled:opacity-60"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />

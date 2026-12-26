@@ -26,7 +26,7 @@ const DemandHeatmap = dynamic(() => import("@/components/map/DemandHeatmap"), {
   ssr: false,
   loading: () => (
     <div className="flex h-[340px] w-full items-center justify-center rounded-2xl border border-[#E2E8F0] bg-[#F1F5F9]">
-      <Loader2 className="h-5 w-5 animate-spin text-[#EA580C]" />
+      <Loader2 className="h-5 w-5 animate-spin text-[#00AA13]" />
     </div>
   ),
 });
@@ -161,17 +161,17 @@ export default function DemandHeatmapTab({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#0F172A]">
-              <Route className="h-4 w-4 text-[#EA580C]" />
+              <Route className="h-4 w-4 text-[#00AA13]" />
               Rekomendasi Rute Terbaik
             </h3>
             {recommendation && (
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#475569]">
                 <span className="inline-flex items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-0.5 text-[#0F172A]">
-                  <Clock className="h-3 w-3 text-[#EA580C]" />
+                  <Clock className="h-3 w-3 text-[#00AA13]" />
                   {recommendation.time_slot_label}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Navigation className="h-3 w-3 text-[#EA580C]" />
+                  <Navigation className="h-3 w-3 text-[#00AA13]" />
                   {formatDistance(recommendation.total_distance_meters)} • ~
                   {recommendation.total_est_minutes} mnt dorong
                 </span>
@@ -188,7 +188,7 @@ export default function DemandHeatmapTab({
             <button
               type="button"
               onClick={handleSpeakRoute}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#EA580C] px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#C2410C]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#00AA13] px-3.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#00880F]"
             >
               <Volume2 className="h-4 w-4" />
               Bacakan Rute
@@ -205,7 +205,7 @@ export default function DemandHeatmapTab({
 
         {loading && !recommendation ? (
           <div className="mt-4 flex justify-center py-6">
-            <Loader2 className="h-5 w-5 animate-spin text-[#EA580C]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#00AA13]" />
           </div>
         ) : !recommendation || recommendation.stops.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-[#E2E8F0] px-4 py-4 text-center text-sm text-[#475569]">
@@ -220,12 +220,12 @@ export default function DemandHeatmapTab({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#EA580C] text-sm font-black text-white">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#00AA13] text-sm font-black text-white">
                       {stop.order}
                     </span>
                     <div className="min-w-0">
                       <p className="flex items-center gap-1 truncate text-sm font-extrabold text-[#0F172A]">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#EA580C]" />
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#00AA13]" />
                         <span className="truncate">{stop.label}</span>
                       </p>
                       <p className="text-xs font-medium text-[#475569]">
@@ -234,7 +234,7 @@ export default function DemandHeatmapTab({
                       </p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-black text-[#EA580C]">
+                  <span className="shrink-0 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 text-xs font-black text-[#00AA13]">
                     Skor {stop.score}/100
                   </span>
                 </div>
@@ -258,7 +258,7 @@ export default function DemandHeatmapTab({
       {/* Live Demand Hotspots Summary */}
       <section className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
         <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#475569]">
-          <Flame className="h-4 w-4 text-[#EA580C]" />
+          <Flame className="h-4 w-4 text-[#00AA13]" />
           Top 3 Sinyal “Lagi Pengen” Aktif
         </h3>
 
@@ -286,7 +286,7 @@ export default function DemandHeatmapTab({
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-extrabold text-[#EA580C]">
+                <span className="shrink-0 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-extrabold text-[#00AA13]">
                   {spot.count} permintaan
                 </span>
               </li>

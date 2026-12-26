@@ -162,7 +162,7 @@ export default function ActivePingTracker({
                 onClick={() => toggleTag(tag)}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                   active
-                    ? "border-[#EA580C] bg-[#EA580C] text-white"
+                    ? "border-[#00AA13] bg-[#00AA13] text-white"
                     : "border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]"
                 }`}
               >
@@ -176,7 +176,7 @@ export default function ActivePingTracker({
           type="button"
           disabled={submittingReview}
           onClick={() => void handleSubmitReview()}
-          className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EA580C] text-sm font-bold text-white hover:bg-[#C2410C] disabled:opacity-60"
+          className="mt-4 flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#00AA13] text-sm font-bold text-white hover:bg-[#00880F] disabled:opacity-60"
         >
           {submittingReview && <Loader2 className="h-4 w-4 animate-spin" />}
           Kirim Ulasan
@@ -222,7 +222,7 @@ export default function ActivePingTracker({
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
               isAccepted
                 ? "bg-emerald-50 text-emerald-600 border border-emerald-200"
-                : "bg-orange-50 text-[#EA580C] border border-orange-200"
+                : "bg-green-50 text-[#00AA13] border border-green-200"
             }`}
           >
             {isAccepted ? (
@@ -232,7 +232,7 @@ export default function ActivePingTracker({
             )}
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#EA580C]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#00AA13]">
               {isAccepted ? "Pedagang Menuju Lokasi" : "Menunggu Konfirmasi"}
             </p>
             <h3 className="text-base font-extrabold text-[#0F172A]">
@@ -248,7 +248,7 @@ export default function ActivePingTracker({
 
       {/* Progress steps */}
       <div className="mt-3 grid grid-cols-3 gap-1.5">
-        <div className="h-1.5 rounded-full bg-[#EA580C]" />
+        <div className="h-1.5 rounded-full bg-[#00AA13]" />
         <div
           className={`h-1.5 rounded-full ${
             isAccepted ? "bg-emerald-500" : "bg-[#E2E8F0]"

@@ -43,7 +43,7 @@ export default function AnalyticsTab() {
   if (loading) {
     return (
       <div className="flex min-h-[240px] items-center justify-center rounded-3xl border border-[#E2E8F0] bg-white p-8">
-        <Loader2 className="h-6 w-6 animate-spin text-[#EA580C]" />
+        <Loader2 className="h-6 w-6 animate-spin text-[#00AA13]" />
       </div>
     );
   }
@@ -62,7 +62,7 @@ export default function AnalyticsTab() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-3xl border border-[#E2E8F0] bg-white p-5 shadow-sm">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#475569]">
-            <Wallet className="h-4 w-4 text-[#EA580C]" />
+            <Wallet className="h-4 w-4 text-[#00AA13]" />
             Estimasi Omzet Hari Ini
           </div>
           <p className="mt-2 text-2xl font-black tracking-tight text-[#0F172A]">
@@ -124,7 +124,7 @@ export default function AnalyticsTab() {
                   <tr key={`${area.lat}-${area.lng}`}>
                     <td className="py-3 pr-3">
                       <div className="flex items-center gap-2 font-bold text-[#0F172A]">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-xs font-black text-[#EA580C]">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-green-50 text-xs font-black text-[#00AA13]">
                           {idx + 1}
                         </span>
                         <MapPin className="h-3.5 w-3.5 shrink-0 text-[#475569]" />

@@ -223,19 +223,22 @@ export default function VendorDashboard({
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-24 md:pb-10">
+    <div className="min-h-screen bg-[#F4F7F4] pb-24 md:pb-10">
       {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-20 bg-[#00AA13] shadow-md shadow-green-900/15">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EA580C] text-white">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-[#00AA13]">
               <Bell className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-extrabold tracking-tight text-[#0F172A]">
+              <p className="text-[10px] font-black uppercase tracking-widest text-green-100">
+                Geroobag Pedagang
+              </p>
+              <h1 className="truncate text-base font-extrabold tracking-tight text-white">
                 {vendor.cart_name}
               </h1>
-              <p className="truncate text-xs font-medium text-[#475569]">
+              <p className="truncate text-xs font-semibold text-green-50">
                 {CATEGORY_LABELS[vendor.category]} • {initialProfile.full_name}
               </p>
             </div>
@@ -247,8 +250,8 @@ export default function VendorDashboard({
               onClick={handleEnableAudio}
               className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold transition-colors ${
                 audioUnlocked
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-orange-200 bg-orange-50 text-[#EA580C]"
+                  ? "border-white bg-white text-[#00880F]"
+                  : "border-white/40 bg-white/15 text-white"
               }`}
             >
               {audioUnlocked ? (
@@ -264,16 +267,16 @@ export default function VendorDashboard({
             <Link
               href="/"
               title="Lihat Peta Pembeli"
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-semibold text-[#0F172A] hover:bg-slate-100"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/15 px-3 text-xs font-bold text-white transition-colors hover:bg-white/25"
             >
-              <Map className="h-4 w-4 text-[#EA580C]" />
+              <Map className="h-4 w-4" />
               <span className="hidden sm:inline">Peta Publik</span>
             </Link>
             <button
               type="button"
               onClick={() => void handleLogout()}
               aria-label="Keluar"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -282,16 +285,16 @@ export default function VendorDashboard({
 
         {/* Desktop Tab Switcher */}
         <div className="mx-auto hidden max-w-4xl px-4 pb-3 md:block">
-          <div className="inline-flex gap-1.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+          <div className="inline-flex gap-1.5 rounded-full bg-white/15 p-1">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-sm font-bold transition-colors ${
                   activeTab === tab.id
-                    ? "border border-[#E2E8F0] bg-white text-[#0F172A] shadow-sm"
-                    : "text-[#475569] hover:text-[#0F172A]"
+                    ? "bg-white text-[#00880F] shadow-sm"
+                    : "text-green-50 hover:bg-white/10 hover:text-white"
                 }`}
               >
                 {tab.icon}
@@ -395,7 +398,7 @@ export default function VendorDashboard({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Navigasi pedagang"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E2E8F0] bg-white/95 backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
         <div className="grid grid-cols-3">
           {tabs.map((tab) => {
@@ -406,7 +409,7 @@ export default function VendorDashboard({
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex min-h-[64px] flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors ${
-                  active ? "text-[#EA580C]" : "text-[#475569]"
+                  active ? "text-[#00AA13]" : "text-[#475569]"
                 }`}
               >
                 {tab.icon}

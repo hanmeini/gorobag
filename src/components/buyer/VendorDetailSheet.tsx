@@ -57,7 +57,7 @@ export default function VendorDetailSheet({
 
           <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-medium text-[#475569]">
             <span className="inline-flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 text-[#EA580C]" />
+              <MapPin className="h-3.5 w-3.5 text-[#00AA13]" />
               {formatDistance(vendor.distance_meters)} dari Anda
             </span>
             {vendor.avg_rating !== null && (
@@ -147,7 +147,7 @@ export default function VendorDetailSheet({
         type="button"
         disabled={tooFar || disabledPing}
         onClick={() => onPingClick(vendor)}
-        className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EA580C] px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#C2410C] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+        className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#00AA13] px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#00880F] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
       >
         <BellRing className="h-4 w-4" />
         {tooFar ? "Di Luar Radius 1 km" : "Panggil Gerobak"}

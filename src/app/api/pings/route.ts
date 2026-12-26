@@ -219,7 +219,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Calculate estimated_total STRICTLY from DB vendor_menus prices (never trust client prices)
-    let itemsJson: PingItem[] = [];
+    const itemsJson: PingItem[] = [];
     let estimatedTotal = 0;
 
     if (parsed.data.items_json.length > 0) {
@@ -234,21 +234,37 @@ export async function POST(request: NextRequest) {
         ((dbMenus ?? []) as VendorMenu[]).map((m) => [m.id, m])
       );
 
+      // Merge duplicate menu lines so repeating a menu_id cannot bypass
+      // the per-item qty cap (20) validated by the schema.
+      const mergedQty = new Map<string, number>();
       for (const reqItem of parsed.data.items_json) {
-        const dbMenu = menuMap.get(reqItem.menu_id);
-        if (!dbMenu || !dbMenu.is_available) continue;
+        mergedQty.set(
+          reqItem.menu_id,
+          Math.min(20, (mergedQty.get(reqItem.menu_id) ?? 0) + reqItem.qty)
+        );
+      }
+
+      for (const [menuId, qty] of mergedQty) {
+        const dbMenu = menuMap.get(menuId);
+        if (!dbMenu || !dbMenu.is_available) {
+          // Never silently drop a requested item: the buyer would be
+          // pinging for a different (possibly empty) order than shown.
+          return NextResponse.json(
+            {
+              error:
+                "Ada menu yang sudah tidak tersedia. Muat ulang lalu coba lagi.",
+            },
+            { status: 400 }
+          );
+        }
         itemsJson.push({
           menu_id: dbMenu.id,
           item_name: dbMenu.item_name,
           price: dbMenu.price,
-          qty: reqItem.qty,
+          qty,
         });
-        estimatedTotal += dbMenu.price * reqItem.qty;
+        estimatedTotal += dbMenu.price * qty;
       }
-    }
-
-    if (itemsJson.length === 0) {
-      itemsJson = [];
     }
 
     const { data: createdPing, error: insertErr } = await supabase

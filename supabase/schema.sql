@@ -1,5 +1,5 @@
 -- ============================================================
--- TENGTENG — COMPLETE POSTGRESQL SCHEMA, RLS & REALTIME
+-- GEROOBAG — COMPLETE POSTGRESQL SCHEMA, RLS & REALTIME
 -- Run once in Supabase SQL Editor
 -- ============================================================
 

@@ -170,7 +170,7 @@ async function ensureAuthUser(options: {
 }
 
 async function seed() {
-  console.log("Seeding TengTeng Semarang data...");
+  console.log("Seeding Geroobag Semarang data...");
 
   // 1. Demo Buyer
   const demoBuyerId = await ensureAuthUser({

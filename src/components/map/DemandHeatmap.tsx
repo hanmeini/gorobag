@@ -110,7 +110,7 @@ export default function DemandHeatmap({
         gradient: {
           0.25: "#FDE68A",
           0.55: "#F59E0B",
-          0.8: "#EA580C",
+          0.8: "#00AA13",
           1.0: "#B91C1C",
         },
       })
@@ -129,7 +129,7 @@ export default function DemandHeatmap({
     if (routeGeometry.length >= 2) {
       leaflet
         .polyline(routeGeometry, {
-          color: "#EA580C",
+          color: "#00AA13",
           weight: 4,
           opacity: 0.9,
           dashArray: routingSource === "fallback" ? "8 6" : undefined,
@@ -141,7 +141,7 @@ export default function DemandHeatmap({
 
     if (vendorPosition) {
       const originIcon = leaflet.divIcon({
-        className: "tengteng-buyer-icon",
+        className: "geroobag-buyer-icon",
         html: `
           <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
             <span style="width:18px;height:18px;border-radius:9999px;background:#0F172A;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(15,23,42,0.35);"></span>
@@ -167,10 +167,10 @@ export default function DemandHeatmap({
         stop.label.length > 18 ? `${stop.label.slice(0, 17)}…` : stop.label
       );
       const stopIcon = leaflet.divIcon({
-        className: "tengteng-pin-icon",
+        className: "geroobag-pin-icon",
         html: `
           <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-            <div style="display:flex;align-items:center;gap:4px;border-radius:9999px;background:#EA580C;border:2px solid #FFFFFF;color:#FFFFFF;padding:3px 8px;box-shadow:0 4px 12px rgba(15,23,42,0.22);font-weight:800;font-size:11px;white-space:nowrap;">
+            <div style="display:flex;align-items:center;gap:4px;border-radius:9999px;background:#00AA13;border:2px solid #FFFFFF;color:#FFFFFF;padding:3px 8px;box-shadow:0 4px 12px rgba(15,23,42,0.22);font-weight:800;font-size:11px;white-space:nowrap;">
               <span>#${stop.order}</span>
               <span style="background:rgba(255,255,255,0.22);border-radius:9999px;padding:0 5px;font-size:10px;">${stop.score}</span>
             </div>

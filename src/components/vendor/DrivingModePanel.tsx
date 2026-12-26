@@ -244,7 +244,7 @@ export default function DrivingModePanel({
         onClick={() => void patchStatus({ is_online: !vendor.is_online })}
         className={`flex min-h-[84px] w-full items-center justify-between gap-4 rounded-3xl border-2 px-6 py-4 text-left transition-all active:scale-[0.99] disabled:opacity-70 ${
           vendor.is_online
-            ? "border-[#EA580C] bg-[#EA580C] text-white shadow-md"
+            ? "border-[#00AA13] bg-[#00AA13] text-white shadow-md"
             : "border-[#0F172A] bg-white text-[#0F172A] shadow-sm hover:bg-slate-50"
         }`}
       >
@@ -268,7 +268,7 @@ export default function DrivingModePanel({
             </p>
             <p
               className={`text-xs font-medium sm:text-sm ${
-                vendor.is_online ? "text-orange-100" : "text-[#475569]"
+                vendor.is_online ? "text-green-100" : "text-[#475569]"
               }`}
             >
               {vendor.is_online
@@ -280,7 +280,7 @@ export default function DrivingModePanel({
         <span
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ${
             vendor.is_online
-              ? "bg-white text-[#EA580C]"
+              ? "bg-white text-[#00AA13]"
               : "bg-slate-100 text-[#475569]"
           }`}
         >
@@ -291,7 +291,7 @@ export default function DrivingModePanel({
       {/* Current Position & Throttled GPS Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <MapPin className="h-4 w-4 shrink-0 text-[#EA580C]" />
+          <MapPin className="h-4 w-4 shrink-0 text-[#00AA13]" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-[#0F172A]">
               {currentArea}
@@ -368,7 +368,7 @@ export default function DrivingModePanel({
           className="flex min-h-[64px] w-full items-center justify-between px-5 py-4 text-left transition-colors hover:bg-[#F8FAFC]"
         >
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#EA580C]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#00AA13]">
               <UtensilsCrossed className="h-5 w-5" />
             </div>
             <div>
@@ -450,7 +450,7 @@ export default function DrivingModePanel({
                 value={newItemName}
                 onChange={(e) => setNewItemName(e.target.value)}
                 placeholder="Nama menu baru"
-                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] outline-none focus:border-[#EA580C] focus:bg-white"
+                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] outline-none focus:border-[#00AA13] focus:bg-white"
               />
               <input
                 type="number"
@@ -460,7 +460,7 @@ export default function DrivingModePanel({
                 value={newItemPrice}
                 onChange={(e) => setNewItemPrice(e.target.value)}
                 placeholder="Harga (Rp)"
-                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] outline-none focus:border-[#EA580C] focus:bg-white"
+                className="min-h-[44px] rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 text-sm text-[#0F172A] outline-none focus:border-[#00AA13] focus:bg-white"
               />
               <button
                 type="submit"

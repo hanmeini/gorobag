@@ -59,7 +59,7 @@ export default function DemandModal({
       <div className="w-full max-w-md rounded-t-3xl border border-[#E2E8F0] bg-white p-5 shadow-2xl sm:rounded-3xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-50 text-[#EA580C] border border-orange-200">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-green-50 text-[#00AA13] border border-green-200">
               <Flame className="h-5 w-5" />
             </div>
             <div>
@@ -100,7 +100,7 @@ export default function DemandModal({
                 onClick={() => setCategory(cat)}
                 className={`min-h-[48px] rounded-2xl border px-3 text-sm font-bold transition-colors ${
                   active
-                    ? "border-[#EA580C] bg-[#EA580C] text-white shadow-sm"
+                    ? "border-[#00AA13] bg-[#00AA13] text-white shadow-sm"
                     : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-slate-100"
                 }`}
               >
@@ -124,7 +124,7 @@ export default function DemandModal({
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
-            <Flame className="h-4 w-4 text-[#EA580C]" />
+            <Flame className="h-4 w-4 text-[#00AA13]" />
           )}
           Kirim Sinyal Ramai
         </button>

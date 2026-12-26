@@ -1,8 +1,8 @@
 {
-  "name": "tengteng",
+  "name": "geroobag",
   "version": "1.0.0",
   "private": true,
-  "description": "TengTeng — Real-time street food cart tracker, 1-Tap Ping, Voice TTS, Geofence Radar & Demand Heatmap (ITC 9.0 UDINUS 2027)",
+  "description": "Geroobag — Real-time street food cart tracker, 1-Tap Ping, Voice TTS, Geofence Radar & Demand Heatmap (ITC 9.0 UDINUS 2027)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

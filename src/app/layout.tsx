@@ -10,7 +10,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "TengTeng — Lacak Gerobak Keliling Real-Time Semarang",
+  title: "Geroobag — Lacak Gerobak Keliling Real-Time Semarang",
   description:
     "Platform real-time untuk pedagang kaki lima gerobak keliling dan pembeli di Semarang. 1-Tap Ping anti-prank, Voice TTS otomatis, Geofence Radar, dan Demand Heatmap.",
 };
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#FFFFFF",
+  themeColor: "#00AA13",
 };
 
 export default function RootLayout({

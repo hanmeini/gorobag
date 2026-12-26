@@ -1,7 +1,7 @@
-# AGENTS.md — TengTeng (ITC 9.0 UDINUS 2027 Full-Stack Web App)
+# AGENTS.md — Geroobag (ITC 9.0 UDINUS 2027 Full-Stack Web App)
 
 ## 1. Project Overview
-TengTeng is a full-stack mobile-first web application for mobile street food vendors (PKL gerobak keliling) and nearby customers in Semarang.
+Geroobag is a full-stack mobile-first web application for mobile street food vendors (PKL gerobak keliling) and nearby customers in Semarang.
 Core value: Real-time vendor map, 1-Tap Ping with server-side anti-prank geofence + hands-free Indonesian Voice TTS for vendors, buyer Geofence Radar Alert, 1-Tap Stock Status, and anonymous Demand Heatmap ("Lagi Pengen").
 
 ## 2. Tech Stack & Strict Rules
@@ -20,14 +20,14 @@ Core value: Real-time vendor map, 1-Tap Ping with server-side anti-prank geofenc
   - Anonymize `/api/demand` GET response by rounding `lat` and `lng` to 3 decimal places (~110m precision) and NEVER returning `buyer_id`.
 
 ## 3. UI & Design System Rules
-- **Aesthetic:** Clean, minimalist, iOS-inspired layout. Avoid cluttered rainbow icons or heavy gradients.
+- **Aesthetic:** Clean, minimalist, food-delivery-app-inspired layout (green header, search, chips, cards, bottom nav) with Geroobag's own identity. Avoid cluttered rainbow icons or heavy gradients.
 - **Color Palette:**
   - Surfaces: `#FFFFFF` (cards/sheets) and `#F8FAFC` (app background), borders `#E2E8F0`.
   - Typography: `#0F172A` (primary), `#475569` (secondary).
-  - Primary Accent: `#EA580C` (Warm Orange — for primary CTA buttons & active cart pins).
+  - Primary Accent: `#00AA13` (Warm Orange — for primary CTA buttons & active cart pins).
   - Semantic Stock Status ONLY: Emerald `#10B981` (Masih Banyak), Amber `#F59E0B` (Tinggal Sedikit), Rose `#EF4444` (Habis / Tolak).
 - **Layout:**
-  - Customer View (`/`): Full-bleed responsive map with floating top category filter pills, floating bottom sheet for selected vendor details, and compact floating action buttons (Radar & "Lagi Pengen").
+  - Customer View (`/`): Full-bleed responsive map with green header + search bar, category filter chips, horizontal "Gerobak terdekat" cards, mobile bottom navigation (Beranda/Radar/Lagi Pengen/Akun), floating bottom sheet for selected vendor details, and desktop floating action buttons (Radar & "Lagi Pengen").
   - Vendor Driving Mode (`/vendor`): Ultra-high-contrast mobile-first dashboard with oversized touch targets (min height `64px`–`80px`) so vendors can tap safely without reading small text.
 - **Responsive:** Must work cleanly on 360px mobile screens AND 1280px desktop screens with zero horizontal overflow.
 

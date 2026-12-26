@@ -10,12 +10,20 @@ const createMenuSchema = z.object({
   price: z.number().int().min(0).max(500000),
 });
 
-const updateMenuSchema = z.object({
-  id: z.string().uuid(),
-  is_available: z.boolean().optional(),
-  item_name: z.string().trim().min(2).max(80).optional(),
-  price: z.number().int().min(0).max(500000).optional(),
-});
+const updateMenuSchema = z
+  .object({
+    id: z.string().uuid(),
+    is_available: z.boolean().optional(),
+    item_name: z.string().trim().min(2).max(80).optional(),
+    price: z.number().int().min(0).max(500000).optional(),
+  })
+  .refine(
+    (data) =>
+      data.is_available !== undefined ||
+      data.item_name !== undefined ||
+      data.price !== undefined,
+    { message: "Harus menyertakan perubahan menu" }
+  );
 
 const deleteMenuSchema = z.object({
   id: z.string().uuid(),

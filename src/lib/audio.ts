@@ -40,7 +40,7 @@ export function unlockAudio(): boolean {
 }
 
 /**
- * Synthesizes a clean two-tone "teng-teng" bell chime with Web Audio API.
+ * Synthesizes a clean two-tone cart bell chime with Web Audio API.
  * Zero external MP3 dependencies.
  */
 export function playChime(kind: "ping" | "radar" = "ping"): void {

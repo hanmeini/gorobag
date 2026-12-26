@@ -41,7 +41,7 @@ export default function IncomingPingOverlay({
       <div className="mx-auto w-full max-w-lg flex flex-col justify-between h-full sm:h-auto sm:rounded-3xl sm:border sm:border-white/15 sm:bg-slate-900 sm:p-8 sm:shadow-2xl">
         <div>
           <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#EA580C] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#00AA13] px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white">
               <span className="h-2.5 w-2.5 animate-ping rounded-full bg-white" />
               Panggilan Masuk
             </span>
@@ -57,7 +57,7 @@ export default function IncomingPingOverlay({
           </div>
 
           <div className="mt-6 flex items-baseline gap-2">
-            <MapPin className="h-6 w-6 shrink-0 text-[#EA580C]" />
+            <MapPin className="h-6 w-6 shrink-0 text-[#00AA13]" />
             <p className="text-4xl font-black tracking-tight sm:text-5xl">
               {formatDistance(ping.distance_meters)}
             </p>
@@ -67,7 +67,7 @@ export default function IncomingPingOverlay({
           </div>
 
           <div className="mt-5 rounded-3xl border border-white/15 bg-white/10 p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-orange-300">
+            <p className="text-xs font-bold uppercase tracking-wider text-green-300">
               Catatan Pembeli
             </p>
             <p className="mt-1 text-2xl font-extrabold leading-snug text-white">

@@ -110,12 +110,12 @@ function LoginForm() {
 
         <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EA580C] text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00AA13] text-white shadow-sm">
               <Bell className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
-                Masuk ke TengTeng
+                Masuk ke Geroobag
               </h1>
               <p className="text-xs text-[#475569]">
                 Lacak & panggil gerobak keliling Semarang
@@ -150,7 +150,7 @@ function LoginForm() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#EA580C] focus:bg-white"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#00AA13] focus:bg-white"
                 />
               </div>
             </div>
@@ -172,7 +172,7 @@ function LoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Masukkan kata sandi"
-                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#EA580C] focus:bg-white"
+                  className="w-full rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pl-10 pr-4 text-sm text-[#0F172A] outline-none transition-colors focus:border-[#00AA13] focus:bg-white"
                 />
               </div>
             </div>
@@ -180,7 +180,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading !== null}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EA580C] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#C2410C] disabled:opacity-60"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#00AA13] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#00880F] disabled:opacity-60"
             >
               {loading === "form" && (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -208,12 +208,12 @@ function LoginForm() {
                   "buyer"
                 )
               }
-              className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#EA580C] hover:bg-orange-50 disabled:opacity-60"
+              className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#00AA13] hover:bg-green-50 disabled:opacity-60"
             >
               {loading === "buyer" ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#EA580C]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#00AA13]" />
               ) : (
-                <ShoppingBag className="h-4 w-4 text-[#EA580C]" />
+                <ShoppingBag className="h-4 w-4 text-[#00AA13]" />
               )}
               <span>Demo Pembeli</span>
             </button>
@@ -228,12 +228,12 @@ function LoginForm() {
                   "vendor"
                 )
               }
-              className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#EA580C] hover:bg-orange-50 disabled:opacity-60"
+              className="flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors hover:border-[#00AA13] hover:bg-green-50 disabled:opacity-60"
             >
               {loading === "vendor" ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#EA580C]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#00AA13]" />
               ) : (
-                <Store className="h-4 w-4 text-[#EA580C]" />
+                <Store className="h-4 w-4 text-[#00AA13]" />
               )}
               <span>Demo Pedagang</span>
             </button>
@@ -243,7 +243,7 @@ function LoginForm() {
             Belum punya akun?{" "}
             <Link
               href="/register"
-              className="font-semibold text-[#EA580C] hover:underline"
+              className="font-semibold text-[#00AA13] hover:underline"
             >
               Daftar sekarang
             </Link>
@@ -259,7 +259,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
-          <Loader2 className="h-6 w-6 animate-spin text-[#EA580C]" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#00AA13]" />
         </div>
       }
     >
