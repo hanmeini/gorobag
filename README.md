@@ -18,7 +18,7 @@
 - **Throttled GPS:** `watchPosition` hanya mengirim `PATCH /api/vendor/location` bila lewat `>= 30 detik` atau berpindah `>= 25 meter` untuk menghemat baterai dan kuota.
 - **Incoming Ping Fullscreen + Indonesian Voice TTS:** Saat ada panggilan masuk, layar menampilkan overlay kontras tinggi **TERIMA / LEWATI** sekaligus membacakan pesanan via `window.speechSynthesis` (`lang = 'id-ID'`) dengan *fallback chime* Web Audio.
 - **Status Stok 1-Ketuk & Kelola Menu:** Tombol besar *Masih Banyak / Tinggal Sedikit / Habis*. Menekan **Habis** langsung menyembunyikan gerobak dari peta pembeli & menolak panggilan pending secara otomatis.
-- **Zona Ramai (*Demand Heatmap*):** Peta panas `leaflet.heat` dari `/api/demand` (koordinat dibulatkan 3 desimal tanpa `buyer_id`) + Top 3 area paling ramai.
+- **Zona Ramai (*Demand Heatmap* & Rekomendasi Rute Terbaik):** Peta panas `leaflet.heat` dari `/api/demand` (koordinat dibulatkan 3 desimal tanpa `buyer_id`) plus **Spatial-Temporal Weighted Scoring** murni TypeScript (`/api/vendor/route-recommendation`) dari 5 faktor (*Lagi Pengen* ber-*time-decay*, Radar pembeli aktif, pola historis slot jam WIB, profil keramaian kawasan Semarang, dan penalti kompetitor 500 m) dengan garis rute jalan **OSRM** & tombol suara **Bacakan Rute**.
 - **Rekap Omzet & Rute Terlaris:** Ringkasan pesanan selesai hari ini, estimasi omzet, rata-rata rating, dan Top 3 area terbaik (grid ~200 m).
 
 ### Panel Evaluator Juri (`Mode Demo Juri`)

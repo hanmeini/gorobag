@@ -362,7 +362,11 @@ export default function VendorDashboard({
         )}
 
         {activeTab === "heatmap" && (
-          <DemandHeatmapTab vendorCategory={vendor.category} />
+          <DemandHeatmapTab
+            vendorCategory={vendor.category}
+            vendorLat={vendor.current_lat}
+            vendorLng={vendor.current_lng}
+          />
         )}
 
         {activeTab === "analytics" && <AnalyticsTab />}

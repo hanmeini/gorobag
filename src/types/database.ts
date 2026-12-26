@@ -146,6 +146,39 @@ export interface VendorAnalytics {
   }[];
 }
 
+export type TimeSlotId = "pagi" | "siang" | "sore" | "malam";
+
+export interface RouteStop {
+  order: number;
+  id: string;
+  label: string;
+  lat: number;
+  lng: number;
+  score: number;
+  distance_from_prev_meters: number;
+  est_minutes_from_prev: number;
+  signals: {
+    live_demand: number;
+    radar_count: number;
+    historical_orders: number;
+    competitor_count: number;
+    traffic_prior: number;
+  };
+  reasons: string[];
+}
+
+export interface RouteRecommendation {
+  time_slot: TimeSlotId;
+  time_slot_label: string;
+  origin: { lat: number; lng: number; label: string };
+  stops: RouteStop[];
+  total_distance_meters: number;
+  total_est_minutes: number;
+  geometry: [number, number][];
+  routing_source: "osrm" | "fallback";
+  voice_summary: string;
+}
+
 export const CATEGORY_LIST: VendorCategory[] = [
   "bakso",
   "siomay",
