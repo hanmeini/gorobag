@@ -4,7 +4,7 @@ import {
   createClient,
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
-import type { Profile, Vendor, VendorMenu } from "@/types/database";
+import type { Ping, Profile, Vendor, VendorMenu } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -68,17 +68,26 @@ export default async function VendorPage() {
   }
 
   const vendor = vendorRow as Vendor;
-  const { data: menuRows } = await supabase
-    .from("vendor_menus")
-    .select("*")
-    .eq("vendor_id", vendor.id)
-    .order("created_at", { ascending: true });
+  const [{ data: menuRows }, { data: activePingRows }] = await Promise.all([
+    supabase
+      .from("vendor_menus")
+      .select("*")
+      .eq("vendor_id", vendor.id)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("pings")
+      .select("*")
+      .eq("vendor_id", vendor.id)
+      .in("status", ["pending", "accepted"])
+      .order("created_at", { ascending: false }),
+  ]);
 
   return (
     <VendorDashboard
       initialProfile={profile}
       initialVendor={vendor}
       initialMenus={(menuRows ?? []) as VendorMenu[]}
+      initialActivePings={(activePingRows ?? []) as Ping[]}
     />
   );
 }

@@ -6,21 +6,36 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bell,
+  BellRing,
   Crosshair,
   LocateFixed,
   LogIn,
   LogOut,
   MapPin,
+  Radar,
   Store,
   User,
+  X,
 } from "lucide-react";
+import ActivePingTracker from "@/components/buyer/ActivePingTracker";
+import GeofenceRadarDrawer from "@/components/buyer/GeofenceRadarDrawer";
+import PingModal from "@/components/buyer/PingModal";
 import VendorDetailSheet from "@/components/buyer/VendorDetailSheet";
-import { DEMO_BUYER_LOCATION, SEMARANG_CENTER } from "@/lib/geo";
+import type { GeofenceOverlay } from "@/components/map/VendorMap";
+import { playChime, unlockAudio } from "@/lib/audio";
+import {
+  DEMO_BUYER_LOCATION,
+  formatDistance,
+  getDistanceMeters,
+  SEMARANG_CENTER,
+} from "@/lib/geo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   CATEGORY_LABELS,
   CATEGORY_LIST,
+  type GeofenceAlert,
   type NearbyVendor,
+  type Ping,
   type Profile,
   type VendorCategory,
 } from "@/types/database";
@@ -36,6 +51,12 @@ const VendorMap = dynamic(() => import("@/components/map/VendorMap"), {
 
 interface BuyerMapWorkspaceProps {
   profile: Profile | null;
+}
+
+interface RadarMatchBanner {
+  vendor: NearbyVendor;
+  distanceMeters: number;
+  radiusMeters: number;
 }
 
 export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
@@ -63,11 +84,21 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   const [recenterSignal, setRecenterSignal] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
+  // Phase 4 state: Ping & Geofence Radar
+  const [pingTargetVendor, setPingTargetVendor] = useState<NearbyVendor | null>(
+    null
+  );
+  const [activePing, setActivePing] = useState<Ping | null>(null);
+  const [geofenceAlerts, setGeofenceAlerts] = useState<GeofenceAlert[]>([]);
+  const [radarOpen, setRadarOpen] = useState(false);
+  const [radarBanner, setRadarBanner] = useState<RadarMatchBanner | null>(null);
+  const notifiedVendorIdsRef = useRef<Set<string>>(new Set());
+
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((message: string) => {
     setToast(message);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToast(null), 3500);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3600);
   }, []);
 
   useEffect(() => {
@@ -108,6 +139,41 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
     void fetchNearbyVendors();
   }, [fetchNearbyVendors]);
 
+  // Fetch active pings & geofence alerts when logged in
+  const fetchBuyerSessionData = useCallback(async () => {
+    if (!profile) return;
+    try {
+      const [pingsRes, alertsRes] = await Promise.all([
+        fetch("/api/pings", { cache: "no-store" }),
+        fetch("/api/geofence", { cache: "no-store" }),
+      ]);
+      if (pingsRes.ok) {
+        const pingsJson = (await pingsRes.json()) as { pings?: Ping[] };
+        const latestRelevant = (pingsJson.pings ?? []).find(
+          (p) =>
+            p.status === "pending" ||
+            p.status === "accepted" ||
+            (p.status === "completed" && !p.has_review)
+        );
+        if (latestRelevant) {
+          setActivePing(latestRelevant);
+        }
+      }
+      if (alertsRes.ok) {
+        const alertsJson = (await alertsRes.json()) as {
+          alerts?: GeofenceAlert[];
+        };
+        setGeofenceAlerts(alertsJson.alerts ?? []);
+      }
+    } catch {
+      // Ignore transient load error
+    }
+  }, [profile]);
+
+  useEffect(() => {
+    void fetchBuyerSessionData();
+  }, [fetchBuyerSessionData]);
+
   // Supabase Realtime updates for vendors (movement, online/offline, stock changes)
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
@@ -128,6 +194,90 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
       void supabase.removeChannel(channel);
     };
   }, [fetchNearbyVendors]);
+
+  // Supabase Realtime updates for buyer's own pings
+  useEffect(() => {
+    if (!profile || !isSupabaseConfigured()) return;
+    const supabase = createClient();
+
+    const channel = supabase
+      .channel(`buyer-pings-${profile.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "pings",
+          filter: `buyer_id=eq.${profile.id}`,
+        },
+        (payload) => {
+          const updated = payload.new as Ping | undefined;
+          if (!updated) return;
+          setActivePing((prev) =>
+            prev && prev.id === updated.id
+              ? { ...prev, ...updated, vendor: prev.vendor }
+              : prev
+          );
+          if (updated.status === "accepted") {
+            playChime("ping");
+            showToast("Pesanan diterima! Pedagang sedang menuju lokasi.");
+          } else if (updated.status === "completed") {
+            playChime("ping");
+            showToast("Pesanan selesai! Yuk beri ulasan singkat.");
+          } else if (updated.status === "rejected") {
+            showToast("Pedagang sedang tidak bisa menerima panggilan.");
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [profile, showToast]);
+
+  // Geofence Radar Monitor: triggers chime & banner ONCE per vendor entry
+  useEffect(() => {
+    if (geofenceAlerts.length === 0 || vendors.length === 0) return;
+
+    for (const alert of geofenceAlerts) {
+      for (const vendor of vendors) {
+        if (vendor.category !== alert.category) continue;
+        const dist = getDistanceMeters(
+          alert.target_lat,
+          alert.target_lng,
+          vendor.current_lat,
+          vendor.current_lng
+        );
+
+        const matchKey = `${alert.id}:${vendor.id}`;
+        if (dist <= alert.radius_meters) {
+          if (!notifiedVendorIdsRef.current.has(matchKey)) {
+            notifiedVendorIdsRef.current.add(matchKey);
+            playChime("radar");
+            setRadarBanner({
+              vendor,
+              distanceMeters: dist,
+              radiusMeters: alert.radius_meters,
+            });
+          }
+        } else if (dist > alert.radius_meters + 80) {
+          // Reset notification if vendor moves clearly outside the radar zone
+          notifiedVendorIdsRef.current.delete(matchKey);
+        }
+      }
+    }
+  }, [vendors, geofenceAlerts]);
+
+  const geofenceCircles = useMemo<GeofenceOverlay[]>(
+    () =>
+      geofenceAlerts.map((a) => ({
+        lat: a.target_lat,
+        lng: a.target_lng,
+        radiusMeters: a.radius_meters,
+      })),
+    [geofenceAlerts]
+  );
 
   const selectedVendor = useMemo(
     () => vendors.find((v) => v.id === selectedVendorId) ?? null,
@@ -177,14 +327,25 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   }
 
   function handlePingClick(vendor: NearbyVendor) {
+    unlockAudio();
     if (!profile) {
       router.push("/login");
       return;
     }
-    showToast(
-      `Fitur 1-Tap Ping untuk ${vendor.cart_name} akan aktif di Fase 4.`
-    );
+    if (
+      activePing &&
+      (activePing.status === "pending" || activePing.status === "accepted")
+    ) {
+      showToast("Anda masih memiliki panggilan aktif.");
+      return;
+    }
+    setPingTargetVendor(vendor);
   }
+
+  const hasActiveOngoingPing = Boolean(
+    activePing &&
+      (activePing.status === "pending" || activePing.status === "accepted")
+  );
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#F1F5F9]">
@@ -194,7 +355,11 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
         buyerLocation={{ lat: buyerLocation.lat, lng: buyerLocation.lng }}
         vendors={vendors}
         selectedVendorId={selectedVendorId}
-        onSelectVendor={(vendor) => setSelectedVendorId(vendor.id)}
+        onSelectVendor={(vendor) => {
+          unlockAudio();
+          setSelectedVendorId(vendor.id);
+        }}
+        geofenceCircles={geofenceCircles}
         recenterSignal={recenterSignal}
       />
 
@@ -211,7 +376,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
                   <span className="text-sm font-extrabold tracking-tight text-[#0F172A]">
                     TengTeng
                   </span>
-                  <span className="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200 sm:inline-flex items-center gap-1">
+                  <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 sm:inline-flex items-center gap-1">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                     {vendors.length} Gerobak Aktif
                   </span>
@@ -267,7 +432,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
                     onClick={() => void handleLogout()}
                     aria-label="Keluar"
                     title="Keluar"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#475569] hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
                   >
                     <LogOut className="h-4 w-4" />
                   </button>
@@ -312,11 +477,75 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
               </button>
             ))}
           </div>
+
+          {/* Geofence Radar Trigger Banner */}
+          {radarBanner && (
+            <div
+              role="alert"
+              className="pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border-2 border-[#EA580C] bg-[#0F172A] px-4 py-3 text-white shadow-xl"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EA580C]">
+                  <BellRing className="h-5 w-5 animate-bounce" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-orange-300">
+                    Radar Masuk ({radarBanner.radiusMeters} m)
+                  </p>
+                  <p className="truncate text-sm font-extrabold">
+                    {radarBanner.vendor.cart_name} tinggal{" "}
+                    {formatDistance(radarBanner.distanceMeters)}!
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedVendorId(radarBanner.vendor.id);
+                    setRadarBanner(null);
+                  }}
+                  className="rounded-xl bg-[#EA580C] px-3 py-2 text-xs font-bold text-white hover:bg-[#C2410C]"
+                >
+                  Lihat
+                </button>
+                <button
+                  type="button"
+                  aria-label="Tutup peringatan radar"
+                  onClick={() => setRadarBanner(null)}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-white hover:bg-white/20"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
+      {/* Compact Floating Action Buttons (Radar) */}
+      <div className="fixed bottom-5 right-3 z-20 flex flex-col items-end gap-2.5 md:bottom-6 md:right-5">
+        <button
+          type="button"
+          onClick={() => {
+            unlockAudio();
+            setRadarOpen(true);
+          }}
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#0F172A] shadow-lg transition-colors hover:border-[#EA580C] hover:bg-orange-50"
+        >
+          <Radar
+            className={`h-4 w-4 ${
+              geofenceAlerts.length > 0 ? "text-[#EA580C]" : "text-[#475569]"
+            }`}
+          />
+          <span>
+            Radar{geofenceAlerts.length > 0 ? ` (${geofenceAlerts.length})` : ""}
+          </span>
+        </button>
+      </div>
+
       {/* Empty state badge */}
-      {!loadingVendors && vendors.length === 0 && !selectedVendor && (
+      {!loadingVendors && vendors.length === 0 && !selectedVendor && !activePing && (
         <div className="pointer-events-none fixed inset-x-4 bottom-6 z-20 flex justify-center">
           <div className="pointer-events-auto rounded-2xl border border-[#E2E8F0] bg-white/95 px-4 py-3 text-center text-sm text-[#475569] shadow-md backdrop-blur">
             Belum ada gerobak aktif untuk kategori ini di sekitar Semarang.
@@ -325,11 +554,55 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
       )}
 
       {/* Selected Vendor Floating Sheet */}
-      {selectedVendor && (
+      {selectedVendor && !activePing && (
         <VendorDetailSheet
           vendor={selectedVendor}
           onClose={() => setSelectedVendorId(null)}
           onPingClick={handlePingClick}
+          disabledPing={hasActiveOngoingPing}
+          pingDisabledReason={
+            hasActiveOngoingPing
+              ? "Anda sedang memiliki panggilan aktif."
+              : null
+          }
+        />
+      )}
+
+      {/* Live Ping Status Tracker & Quick Review */}
+      {activePing && (
+        <ActivePingTracker
+          ping={activePing}
+          onDismiss={() => setActivePing(null)}
+          onPingUpdated={setActivePing}
+          onToast={showToast}
+        />
+      )}
+
+      {/* 1-Tap Ping Modal */}
+      {pingTargetVendor && (
+        <PingModal
+          vendor={pingTargetVendor}
+          buyerLocation={{ lat: buyerLocation.lat, lng: buyerLocation.lng }}
+          onClose={() => setPingTargetVendor(null)}
+          onSuccess={(createdPing) => {
+            setPingTargetVendor(null);
+            setSelectedVendorId(null);
+            setActivePing(createdPing);
+            showToast("Panggilan terkirim! Pedagang menerima suara TTS.");
+          }}
+        />
+      )}
+
+      {/* Geofence Radar Drawer */}
+      {radarOpen && (
+        <GeofenceRadarDrawer
+          alerts={geofenceAlerts}
+          buyerLocation={buyerLocation}
+          isLoggedIn={Boolean(profile)}
+          onClose={() => setRadarOpen(false)}
+          onAlertsChanged={setGeofenceAlerts}
+          onRequireLogin={() => router.push("/login")}
+          onToast={showToast}
         />
       )}
 
