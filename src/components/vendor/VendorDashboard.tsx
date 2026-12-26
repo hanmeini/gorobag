@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   BarChart3,
-  Bell,
   CheckCircle2,
   Flame,
   Gauge,
@@ -16,6 +15,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import JudgeDemoPanel from "@/components/demo/JudgeDemoPanel";
+import { CategoryArt } from "@/components/illustrations";
 import AnalyticsTab from "@/components/vendor/AnalyticsTab";
 import DemandHeatmapTab from "@/components/vendor/DemandHeatmapTab";
 import DrivingModePanel from "@/components/vendor/DrivingModePanel";
@@ -228,8 +228,11 @@ export default function VendorDashboard({
       <header className="sticky top-0 z-20 bg-[#00AA13] shadow-md shadow-green-900/15">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-[#00AA13]">
-              <Bell className="h-5 w-5" />
+            <div className="relative h-11 w-14 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm">
+              <CategoryArt
+                category={vendor.category}
+                className="absolute inset-0 h-full w-full"
+              />
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-black uppercase tracking-widest text-green-100">

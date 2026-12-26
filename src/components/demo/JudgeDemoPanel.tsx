@@ -24,7 +24,7 @@ export default function JudgeDemoPanel({
   onToast,
   className = "",
 }: JudgeDemoPanelProps) {
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [currentStep, setCurrentStep] = useState<number>(0);
   const [busy, setBusy] = useState<"step" | "reset" | null>(null);
 
@@ -81,7 +81,7 @@ export default function JudgeDemoPanel({
   return (
     <aside
       aria-label="Mode Demo Juri"
-      className={`fixed right-3 bottom-[134px] z-20 w-[224px] rounded-2xl border border-[#00AA13]/40 bg-white/95 shadow-lg backdrop-blur md:right-5 md:bottom-[138px] ${className}`}
+      className={`fixed right-3 bottom-[316px] z-20 w-[224px] rounded-2xl border border-[#00AA13]/40 bg-white/95 shadow-lg backdrop-blur md:right-5 md:bottom-[138px] ${className}`}
     >
       <button
         type="button"

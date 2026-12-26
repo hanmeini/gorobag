@@ -58,12 +58,15 @@ body {
   z-index: 0;
 }
 
+/* Mobile: pinch-zoom saja, tombol zoom disembunyikan agar tidak
+   bertabrakan dengan header + banner + kartu gerobak. */
 .leaflet-top.leaflet-left {
-  top: 208px;
+  display: none;
 }
 
 @media (min-width: 768px) {
   .leaflet-top.leaflet-left {
-    top: 176px;
+    display: block;
+    top: 308px;
   }
 }

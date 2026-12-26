@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Bell,
   BellRing,
   Crosshair,
   Flame,
@@ -19,6 +18,8 @@ import {
   Radar,
   Store,
   User,
+  ChevronRight,
+  List,
   X,
 } from "lucide-react";
 import ActivePingTracker from "@/components/buyer/ActivePingTracker";
@@ -27,6 +28,12 @@ import GeofenceRadarDrawer from "@/components/buyer/GeofenceRadarDrawer";
 import PingModal from "@/components/buyer/PingModal";
 import VendorDetailSheet from "@/components/buyer/VendorDetailSheet";
 import JudgeDemoPanel from "@/components/demo/JudgeDemoPanel";
+import {
+  CategoryArt,
+  EmptyCartArt,
+  HeroCartArt,
+  LogoMark,
+} from "@/components/illustrations";
 import type { GeofenceOverlay } from "@/components/map/VendorMap";
 import { playChime, unlockAudio } from "@/lib/audio";
 import {
@@ -100,6 +107,8 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   const [activePing, setActivePing] = useState<Ping | null>(null);
   const [geofenceAlerts, setGeofenceAlerts] = useState<GeofenceAlert[]>([]);
   const [radarOpen, setRadarOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [promoVisible, setPromoVisible] = useState(true);
   const [demandOpen, setDemandOpen] = useState(false);
   const [radarBanner, setRadarBanner] = useState<RadarMatchBanner | null>(null);
   const notifiedVendorIdsRef = useRef<Set<string>>(new Set());
@@ -398,8 +407,8 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
           <div className="pointer-events-auto rounded-3xl bg-[#00AA13] px-4 pb-4 pt-3 shadow-lg shadow-green-900/20">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white text-[#00AA13]">
-                  <Bell className="h-5 w-5" />
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm">
+                  <LogoMark className="h-9 w-9" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -508,12 +517,15 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
             <button
               type="button"
               onClick={() => setSelectedCategory("all")}
-              className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold shadow-sm transition-colors ${
+              className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 text-xs font-bold shadow-sm transition-colors ${
                 selectedCategory === "all"
                   ? "border-[#00AA13] bg-[#00AA13] text-white"
                   : "border-[#E2E8F0] bg-white/95 text-[#0F172A] hover:border-green-300 hover:text-[#00880F]"
               }`}
             >
+              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-green-50">
+                <LogoMark className="h-7 w-7" />
+              </span>
               Semua ({vendors.length})
             </button>
             {CATEGORY_LIST.map((cat) => (
@@ -521,16 +533,60 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`shrink-0 rounded-full border px-4 py-2 text-xs font-bold shadow-sm transition-colors ${
+                className={`flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 text-xs font-bold shadow-sm transition-colors ${
                   selectedCategory === cat
                     ? "border-[#00AA13] bg-[#00AA13] text-white"
                     : "border-[#E2E8F0] bg-white/95 text-[#0F172A] hover:border-green-300 hover:text-[#00880F]"
                 }`}
               >
+                <span className="block h-8 w-10 shrink-0 overflow-hidden rounded-full">
+                  <CategoryArt category={cat} className="h-full w-full" />
+                </span>
                 {CATEGORY_LABELS[cat]} ({categoryCounts.get(cat) ?? 0})
               </button>
             ))}
           </div>
+
+          {/* Promo banner vektor ala GoFood (bisa ditutup) */}
+          {promoVisible && !selectedVendor && !activePing && (
+            <div className="pointer-events-auto relative overflow-hidden rounded-3xl bg-[#00880F] shadow-lg shadow-green-900/20">
+              <div className="flex items-stretch">
+                <div className="min-w-0 flex-1 px-4 py-3">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#FFD23F] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#7C4A03]">
+                    Teng-teng!
+                  </span>
+                  <p className="mt-1.5 text-sm font-black leading-snug text-white sm:text-base">
+                    Gerobak favorit lagi lewat dekat kamu
+                  </p>
+                  <p className="mt-0.5 hidden text-xs font-semibold text-green-100 sm:block">
+                    Panggil sekali ketuk, pedagang langsung dengar suaranya.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      unlockAudio();
+                      setRadarOpen(true);
+                    }}
+                    className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#00880F] transition-colors hover:bg-green-50"
+                  >
+                    <Radar className="h-3.5 w-3.5" />
+                    Pasang Radar
+                  </button>
+                </div>
+                <div className="relative w-[46%] shrink-0 sm:w-[42%]">
+                  <HeroCartArt className="absolute inset-0 h-full w-full" />
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Tutup banner promo"
+                onClick={() => setPromoVisible(false)}
+                className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/25 text-white transition-colors hover:bg-black/40"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
 
           {/* Geofence Radar Trigger Banner */}
           {radarBanner && (
@@ -619,9 +675,19 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
           aria-label="Gerobak terdekat"
           className="fixed inset-x-0 bottom-[76px] z-20 md:bottom-6 md:right-auto md:max-w-[calc(100vw-190px)]"
         >
-          <h2 className="px-4 pb-1.5 text-sm font-black text-[#0F172A] [text-shadow:0_1px_0_rgba(255,255,255,0.9)] md:px-5">
-            Gerobak terdekat dari kamu
-          </h2>
+          <div className="flex items-center justify-between gap-3 px-4 pb-1.5 md:px-5">
+            <h2 className="text-sm font-black text-[#0F172A] [text-shadow:0_1px_0_rgba(255,255,255,0.9)]">
+              Gerobak terdekat dari kamu
+            </h2>
+            <button
+              type="button"
+              onClick={() => setListOpen(true)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-extrabold text-[#00880F] shadow-sm transition-colors hover:bg-green-50"
+            >
+              <List className="h-3.5 w-3.5" />
+              Lihat semua ({displayedVendors.length})
+            </button>
+          </div>
           <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1 md:px-5">
             {displayedVendors.slice(0, 10).map((vendor) => {
               const stockMeta = STOCK_STATUS_META[vendor.stock_status];
@@ -639,42 +705,171 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
                     unlockAudio();
                     setSelectedVendorId(vendor.id);
                   }}
-                  className="w-[238px] shrink-0 rounded-3xl border border-[#E2E8F0] bg-white p-3.5 text-left shadow-lg shadow-slate-900/10 transition-transform active:scale-[0.98]"
+                  className="w-[232px] shrink-0 overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white text-left shadow-lg shadow-slate-900/10 transition-transform active:scale-[0.98]"
                 >
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-green-50 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#00880F]">
+                  <span className="relative block h-[104px]">
+                    <CategoryArt
+                      category={vendor.category}
+                      className="absolute inset-0 h-full w-full"
+                    />
+                    <span className="absolute left-2.5 top-2.5 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-[#00880F] shadow-sm">
                       {CATEGORY_LABELS[vendor.category]}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${stockMeta.bgClass} ${stockMeta.textClass}`}
+                      className={`absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full border bg-white/95 px-2 py-0.5 text-[10px] font-bold shadow-sm ${stockMeta.textClass}`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full ${stockMeta.dotClass}`} />
                       {stockMeta.shortLabel}
                     </span>
-                  </span>
-                  <span className="mt-2 block truncate text-[15px] font-extrabold text-[#0F172A]">
-                    {vendor.cart_name}
-                  </span>
-                  <span className="mt-1 flex items-center gap-2 text-xs font-semibold text-[#475569]">
-                    {vendor.avg_rating !== null && (
-                      <span className="inline-flex items-center gap-0.5 text-[#0F172A]">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        {vendor.avg_rating.toFixed(1)} ({vendor.review_count})
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-0.5">
-                      <MapPin className="h-3.5 w-3.5 text-[#00AA13]" />
+                    <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#0F172A]/80 px-2 py-0.5 text-[10px] font-bold text-white">
+                      <MapPin className="h-3 w-3" />
                       {formatDistance(vendor.distance_meters)}
                     </span>
                   </span>
-                  <span className="mt-2 block text-xs font-bold text-[#00880F]">
-                    {cheapest !== null
-                      ? `Mulai ${formatRupiah(cheapest)}`
-                      : "Lihat menu gerobak"}
+                  <span className="block px-3.5 pb-3.5 pt-2.5">
+                    <span className="block truncate text-[15px] font-extrabold text-[#0F172A]">
+                      {vendor.cart_name}
+                    </span>
+                    <span className="mt-1 flex items-center gap-2 text-xs font-semibold text-[#475569]">
+                      {vendor.avg_rating !== null ? (
+                        <span className="inline-flex items-center gap-0.5 text-[#0F172A]">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          {vendor.avg_rating.toFixed(1)} ({vendor.review_count} ulasan)
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-0.5">
+                          <Star className="h-3.5 w-3.5 text-slate-300" />
+                          Belum ada ulasan
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-2.5 flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-extrabold text-[#00880F]">
+                        {cheapest !== null
+                          ? `Mulai ${formatRupiah(cheapest)}`
+                          : "Lihat menu"}
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 text-xs font-extrabold text-[#00AA13]">
+                        Panggil
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </span>
+                    </span>
                   </span>
                 </button>
               );
             })}
+          </div>
+        </section>
+      )}
+
+      {/* Daftar semua gerobak (sheet di atas bottom nav) */}
+      {listOpen && (
+        <section
+          aria-label="Daftar semua gerobak"
+          className="fixed inset-x-0 bottom-0 z-40 flex max-h-[72vh] flex-col rounded-t-3xl border-t border-[#E2E8F0] bg-white shadow-[0_-8px_32px_rgba(15,23,42,0.16)] md:inset-x-auto md:bottom-5 md:right-5 md:w-[400px] md:max-h-[calc(100vh-140px)] md:rounded-3xl md:border md:shadow-xl"
+        >
+          <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-[#E2E8F0] md:hidden" />
+          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-3">
+            <div>
+              <h2 className="text-base font-black text-[#0F172A]">
+                Semua gerobak di sekitarmu
+              </h2>
+              <p className="text-xs font-semibold text-[#475569]">
+                {displayedVendors.length} gerobak aktif
+                {selectedCategory !== "all"
+                  ? ` · ${CATEGORY_LABELS[selectedCategory]}`
+                  : ""}
+                {searchQuery ? ` · "${searchQuery}"` : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-label="Tutup daftar gerobak"
+              onClick={() => setListOpen(false)}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] transition-colors hover:bg-slate-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="overflow-y-auto px-4 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-4">
+            {displayedVendors.length === 0 ? (
+              <div className="px-2 py-4 text-center">
+                <EmptyCartArt className="mx-auto h-28 w-auto" />
+                <p className="mt-2 text-sm font-bold text-[#0F172A]">
+                  Gerobaknya belum ketemu
+                </p>
+                <p className="mt-1 text-xs font-medium text-[#475569]">
+                  Coba kategori atau kata kunci lain ya.
+                </p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-[#F1F5F9]">
+                {[...displayedVendors]
+                  .sort((a, b) => a.distance_meters - b.distance_meters)
+                  .map((vendor) => {
+                    const stockMeta = STOCK_STATUS_META[vendor.stock_status];
+                    const cheapest = vendor.menus
+                      .filter((menu) => menu.is_available)
+                      .reduce<number | null>(
+                        (min, menu) =>
+                          min === null || menu.price < min ? menu.price : min,
+                        null
+                      );
+                    return (
+                      <li key={vendor.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            unlockAudio();
+                            setListOpen(false);
+                            setSelectedVendorId(vendor.id);
+                          }}
+                          className="flex w-full items-center gap-3 py-3 text-left"
+                        >
+                          <span className="relative block h-16 w-20 shrink-0 overflow-hidden rounded-2xl">
+                            <CategoryArt
+                              category={vendor.category}
+                              className="absolute inset-0 h-full w-full"
+                            />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-extrabold text-[#0F172A]">
+                              {vendor.cart_name}
+                            </span>
+                            <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-[#475569]">
+                              <span>{CATEGORY_LABELS[vendor.category]}</span>
+                              {vendor.avg_rating !== null && (
+                                <span className="inline-flex items-center gap-0.5 text-[#0F172A]">
+                                  <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                                  {vendor.avg_rating.toFixed(1)} ({vendor.review_count})
+                                </span>
+                              )}
+                              <span className="inline-flex items-center gap-0.5">
+                                <MapPin className="h-3.5 w-3.5 text-[#00AA13]" />
+                                {formatDistance(vendor.distance_meters)}
+                              </span>
+                            </span>
+                            <span className="mt-1.5 flex items-center gap-2">
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${stockMeta.bgClass} ${stockMeta.textClass}`}
+                              >
+                                <span className={`h-1.5 w-1.5 rounded-full ${stockMeta.dotClass}`} />
+                                {stockMeta.shortLabel}
+                              </span>
+                              {cheapest !== null && (
+                                <span className="text-xs font-extrabold text-[#00880F]">
+                                  Mulai {formatRupiah(cheapest)}
+                                </span>
+                              )}
+                            </span>
+                          </span>
+                          <ChevronRight className="h-5 w-5 shrink-0 text-slate-300" />
+                        </button>
+                      </li>
+                    );
+                  })}
+              </ul>
+            )}
           </div>
         </section>
       )}
@@ -772,11 +967,42 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
         />
       )}
 
-      {/* Empty state badge */}
+      {/* Empty state dengan ilustrasi */}
       {!loadingVendors && displayedVendors.length === 0 && !selectedVendor && !activePing && (
         <div className="pointer-events-none fixed inset-x-4 bottom-24 z-20 flex justify-center md:bottom-6">
-          <div className="pointer-events-auto rounded-2xl border border-[#E2E8F0] bg-white/95 px-4 py-3 text-center text-sm text-[#475569] shadow-md backdrop-blur">
-            {searchQuery ? `Tidak ada gerobak yang cocok dengan "${searchQuery}".` : "Belum ada gerobak aktif untuk kategori ini di sekitar Semarang."}
+          <div className="pointer-events-auto w-full max-w-sm rounded-3xl border border-[#E2E8F0] bg-white/95 px-5 pb-4 pt-2 text-center shadow-lg backdrop-blur">
+            <EmptyCartArt className="mx-auto h-28 w-auto" />
+            <p className="text-sm font-black text-[#0F172A]">
+              Gerobaknya belum ketemu
+            </p>
+            <p className="mt-1 text-xs font-medium leading-relaxed text-[#475569]">
+              {searchQuery
+                ? `Tidak ada gerobak yang cocok dengan "${searchQuery}". Coba kata lain, misalnya "bakso".`
+                : "Belum ada gerobak aktif untuk kategori ini di sekitar Semarang. Pasang Radar biar dikabari saat ada yang lewat."}
+            </p>
+            <div className="mt-3 flex justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("all");
+                  setSearchQuery("");
+                }}
+                className="rounded-full border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-extrabold text-[#0F172A] transition-colors hover:bg-slate-50"
+              >
+                Lihat semua kategori
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  unlockAudio();
+                  setRadarOpen(true);
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-[#00AA13] px-3.5 py-2 text-xs font-extrabold text-white transition-colors hover:bg-[#00880F]"
+              >
+                <Radar className="h-3.5 w-3.5" />
+                Pasang Radar
+              </button>
+            </div>
           </div>
         </div>
       )}

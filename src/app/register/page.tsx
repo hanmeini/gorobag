@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
-  Bell,
   CheckCircle2,
   Loader2,
   Lock,
@@ -14,6 +13,7 @@ import {
   Store,
   User,
 } from "lucide-react";
+import { HeroCartArt, LogoMark } from "@/components/illustrations";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   CATEGORY_LABELS,
@@ -105,10 +105,17 @@ export default function RegisterPage() {
           Kembali ke Peta
         </Link>
 
-        <div className="rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
+        <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-sm">
+          <div className="relative h-36 sm:h-44">
+            <HeroCartArt className="absolute inset-0 h-full w-full" />
+            <span className="absolute bottom-3 left-4 rounded-full bg-[#00AA13] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-white shadow-sm">
+              Jajan keliling, tanpa nunggu
+            </span>
+          </div>
+          <div className="p-6 sm:p-8">
           <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00AA13] text-white shadow-sm">
-              <Bell className="h-5 w-5" />
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-green-50 shadow-sm">
+              <LogoMark className="h-10 w-10" />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">
@@ -302,6 +309,7 @@ export default function RegisterPage() {
               Masuk di sini
             </Link>
           </p>
+          </div>
         </div>
       </div>
     </main>
