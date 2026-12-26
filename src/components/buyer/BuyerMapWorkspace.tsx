@@ -368,7 +368,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
       />
 
       {/* Floating Top Header & Category Pills */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 p-3 md:p-4">
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 p-3 md:p-4">
         <div className="mx-auto flex max-w-6xl flex-col gap-2.5">
           <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-2xl border border-[#E2E8F0] bg-white/95 px-3 py-2 shadow-sm backdrop-blur">
             <div className="flex min-w-0 items-center gap-2.5">

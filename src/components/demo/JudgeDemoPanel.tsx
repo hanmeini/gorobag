@@ -81,7 +81,7 @@ export default function JudgeDemoPanel({
   return (
     <aside
       aria-label="Mode Demo Juri"
-      className={`fixed right-3 top-[128px] z-20 w-[224px] rounded-2xl border border-[#EA580C]/40 bg-white/95 shadow-lg backdrop-blur md:right-4 md:top-[124px] ${className}`}
+      className={`fixed right-3 bottom-[134px] z-20 w-[224px] rounded-2xl border border-[#EA580C]/40 bg-white/95 shadow-lg backdrop-blur md:right-5 md:bottom-[138px] ${className}`}
     >
       <button
         type="button"
