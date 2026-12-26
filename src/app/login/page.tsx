@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -11,7 +12,7 @@ import {
   ShoppingBag,
   Store,
 } from "lucide-react";
-import { HeroCartArt, LogoMark } from "@/components/illustrations";
+import { LogoMark } from "@/components/illustrations";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const DEMO_ACCOUNTS = {
@@ -109,8 +110,14 @@ function LoginForm() {
         </Link>
 
         <div className="overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-sm">
-          <div className="relative h-36 sm:h-44">
-            <HeroCartArt className="absolute inset-0 h-full w-full" />
+          <div className="relative h-44 bg-gradient-to-br from-green-50 via-[#E8F8EC] to-amber-50 sm:h-52">
+            <Image
+              src="/illustrations/street-food.svg"
+              alt="Ilustrasi gerobak makanan keliling melayani pembeli"
+              fill
+              priority
+              className="object-contain p-3"
+            />
             <span className="absolute bottom-3 left-4 rounded-full bg-[#00AA13] px-3 py-1 text-[11px] font-black uppercase tracking-wide text-white shadow-sm">
               Teng-teng, gerobaknya datang!
             </span>

@@ -118,3 +118,10 @@ Tersedia tombol masuk 1-klik langsung di halaman `/login`:
 - Semua validasi jarak (`<= 1 km`), status stok, batas rate-limit anti-prank, serta kalkulasi harga dijalankan di server (`/api/pings`).
 - Endpoint publik/pedagang `GET /api/demand` membulatkan koordinat ke 3 angka di belakang koma (~110 m) dan tidak pernah mengembalikan `buyer_id`.
 - Seluruh Route Handler memvalidasi input menggunakan `zod`.
+
+
+---
+
+## Atribusi Ilustrasi
+
+Ilustrasi vektor di `public/illustrations/` (`street-food.svg`, `eating-together.svg`, `deliveries.svg`, `location-search.svg`) berasal dari [unDraw](https://undraw.co) oleh Katerina Limpitsouni, dipakai di bawah [lisensi unDraw](https://undraw.co/license) yang mengizinkan penggunaan gratis untuk keperluan komersial maupun nonkomersial, termasuk modifikasi (warna aksen disesuaikan ke hijau Geroobag `#00AA13`), tanpa kewajiban atribusi. Ilustrasi kategori makanan dan logo gerobak adalah karya orisinal tim Geroobag.

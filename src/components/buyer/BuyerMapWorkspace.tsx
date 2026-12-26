@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -28,12 +29,7 @@ import GeofenceRadarDrawer from "@/components/buyer/GeofenceRadarDrawer";
 import PingModal from "@/components/buyer/PingModal";
 import VendorDetailSheet from "@/components/buyer/VendorDetailSheet";
 import JudgeDemoPanel from "@/components/demo/JudgeDemoPanel";
-import {
-  CategoryArt,
-  EmptyCartArt,
-  HeroCartArt,
-  LogoMark,
-} from "@/components/illustrations";
+import { CategoryArt, LogoMark } from "@/components/illustrations";
 import type { GeofenceOverlay } from "@/components/map/VendorMap";
 import { playChime, unlockAudio } from "@/lib/audio";
 import {
@@ -573,8 +569,13 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
                     Pasang Radar
                   </button>
                 </div>
-                <div className="relative w-[46%] shrink-0 sm:w-[42%]">
-                  <HeroCartArt className="absolute inset-0 h-full w-full" />
+                <div className="relative m-2 w-[46%] shrink-0 overflow-hidden rounded-2xl bg-[#E8F8EC] sm:w-[42%]">
+                  <Image
+                    src="/illustrations/deliveries.svg"
+                    alt="Ilustrasi kurir makanan menuju lokasi pembeli"
+                    fill
+                    className="object-contain p-1.5"
+                  />
                 </div>
               </div>
               <button
@@ -794,7 +795,13 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
           <div className="overflow-y-auto px-4 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-4">
             {displayedVendors.length === 0 ? (
               <div className="px-2 py-4 text-center">
-                <EmptyCartArt className="mx-auto h-28 w-auto" />
+                <Image
+                  src="/illustrations/location-search.svg"
+                  alt="Ilustrasi mencari lokasi gerobak di peta"
+                  width={320}
+                  height={220}
+                  className="mx-auto h-28 w-auto object-contain"
+                />
                 <p className="mt-2 text-sm font-bold text-[#0F172A]">
                   Gerobaknya belum ketemu
                 </p>
@@ -971,7 +978,13 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
       {!loadingVendors && displayedVendors.length === 0 && !selectedVendor && !activePing && (
         <div className="pointer-events-none fixed inset-x-4 bottom-24 z-20 flex justify-center md:bottom-6">
           <div className="pointer-events-auto w-full max-w-sm rounded-3xl border border-[#E2E8F0] bg-white/95 px-5 pb-4 pt-2 text-center shadow-lg backdrop-blur">
-            <EmptyCartArt className="mx-auto h-28 w-auto" />
+            <Image
+                  src="/illustrations/location-search.svg"
+                  alt="Ilustrasi mencari lokasi gerobak di peta"
+                  width={320}
+                  height={220}
+                  className="mx-auto h-28 w-auto object-contain"
+                />
             <p className="text-sm font-black text-[#0F172A]">
               Gerobaknya belum ketemu
             </p>
