@@ -15,6 +15,9 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import JudgeDemoPanel from "@/components/demo/JudgeDemoPanel";
+import AnalyticsTab from "@/components/vendor/AnalyticsTab";
+import DemandHeatmapTab from "@/components/vendor/DemandHeatmapTab";
 import DrivingModePanel from "@/components/vendor/DrivingModePanel";
 import IncomingPingOverlay from "@/components/vendor/IncomingPingOverlay";
 import { unlockAudio } from "@/lib/audio";
@@ -359,29 +362,22 @@ export default function VendorDashboard({
         )}
 
         {activeTab === "heatmap" && (
-          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">
-            <Flame className="mx-auto h-8 w-8 text-[#EA580C]" />
-            <h2 className="mt-3 text-lg font-bold text-[#0F172A]">
-              Zona Ramai (Demand Heatmap)
-            </h2>
-            <p className="mt-1 text-sm text-[#475569]">
-              Akan diaktifkan pada Fase 5.
-            </p>
-          </div>
+          <DemandHeatmapTab vendorCategory={vendor.category} />
         )}
 
-        {activeTab === "analytics" && (
-          <div className="rounded-3xl border border-[#E2E8F0] bg-white p-8 text-center shadow-sm">
-            <BarChart3 className="mx-auto h-8 w-8 text-[#EA580C]" />
-            <h2 className="mt-3 text-lg font-bold text-[#0F172A]">
-              Rekap Omzet & Rute Terlaris
-            </h2>
-            <p className="mt-1 text-sm text-[#475569]">
-              Akan diaktifkan pada Fase 5.
-            </p>
-          </div>
-        )}
+        {activeTab === "analytics" && <AnalyticsTab />}
       </main>
+
+      {/* Judge Demo Simulator (visible ONLY when profile.is_demo === true) */}
+      {initialProfile.is_demo && (
+        <JudgeDemoPanel
+          onReset={() => {
+            setActivePings([]);
+          }}
+          onToast={showToast}
+          className="!top-auto !bottom-[74px] !right-3 md:!bottom-6 md:!right-5"
+        />
+      )}
 
       {/* Fullscreen High-Contrast Incoming Ping TTS Overlay */}
       {pendingPing && (

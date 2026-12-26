@@ -8,6 +8,7 @@ import {
   Bell,
   BellRing,
   Crosshair,
+  Flame,
   LocateFixed,
   LogIn,
   LogOut,
@@ -18,9 +19,11 @@ import {
   X,
 } from "lucide-react";
 import ActivePingTracker from "@/components/buyer/ActivePingTracker";
+import DemandModal from "@/components/buyer/DemandModal";
 import GeofenceRadarDrawer from "@/components/buyer/GeofenceRadarDrawer";
 import PingModal from "@/components/buyer/PingModal";
 import VendorDetailSheet from "@/components/buyer/VendorDetailSheet";
+import JudgeDemoPanel from "@/components/demo/JudgeDemoPanel";
 import type { GeofenceOverlay } from "@/components/map/VendorMap";
 import { playChime, unlockAudio } from "@/lib/audio";
 import {
@@ -91,6 +94,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   const [activePing, setActivePing] = useState<Ping | null>(null);
   const [geofenceAlerts, setGeofenceAlerts] = useState<GeofenceAlert[]>([]);
   const [radarOpen, setRadarOpen] = useState(false);
+  const [demandOpen, setDemandOpen] = useState(false);
   const [radarBanner, setRadarBanner] = useState<RadarMatchBanner | null>(null);
   const notifiedVendorIdsRef = useRef<Set<string>>(new Set());
 
@@ -523,15 +527,30 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
         </div>
       </header>
 
-      {/* Compact Floating Action Buttons (Radar) */}
+      {/* Compact Floating Action Buttons ("Lagi Pengen" & Radar) */}
       <div className="fixed bottom-5 right-3 z-20 flex flex-col items-end gap-2.5 md:bottom-6 md:right-5">
+        <button
+          type="button"
+          onClick={() => {
+            if (!profile) {
+              router.push("/login");
+              return;
+            }
+            setDemandOpen(true);
+          }}
+          className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#EA580C] px-4 text-xs font-bold text-white shadow-lg transition-colors hover:bg-[#C2410C]"
+        >
+          <Flame className="h-4 w-4" />
+          <span>Lagi Pengen</span>
+        </button>
+
         <button
           type="button"
           onClick={() => {
             unlockAudio();
             setRadarOpen(true);
           }}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#0F172A] shadow-lg transition-colors hover:border-[#EA580C] hover:bg-orange-50"
+          className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#0F172A] shadow-lg transition-colors hover:border-[#EA580C] hover:bg-orange-50"
         >
           <Radar
             className={`h-4 w-4 ${
@@ -543,6 +562,22 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
           </span>
         </button>
       </div>
+
+      {/* Judge Demo Simulator (visible ONLY when profile.is_demo === true) */}
+      {profile?.is_demo && (
+        <JudgeDemoPanel
+          onStepped={() => {
+            void fetchNearbyVendors();
+          }}
+          onReset={() => {
+            notifiedVendorIdsRef.current.clear();
+            setRadarBanner(null);
+            setActivePing(null);
+            void fetchNearbyVendors();
+          }}
+          onToast={showToast}
+        />
+      )}
 
       {/* Empty state badge */}
       {!loadingVendors && vendors.length === 0 && !selectedVendor && !activePing && (
@@ -603,6 +638,20 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
           onAlertsChanged={setGeofenceAlerts}
           onRequireLogin={() => router.push("/login")}
           onToast={showToast}
+        />
+      )}
+
+      {/* Demand Request ("Lagi Pengen") Modal */}
+      {demandOpen && (
+        <DemandModal
+          buyerLocation={buyerLocation}
+          onClose={() => setDemandOpen(false)}
+          onSuccess={(cat) => {
+            setDemandOpen(false);
+            showToast(
+              `Sinyal Lagi Pengen ${CATEGORY_LABELS[cat]} terkirim! (Anonim)`
+            );
+          }}
         />
       )}
 
