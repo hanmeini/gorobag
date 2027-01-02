@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDistanceMeters } from "@/lib/geo";
@@ -5,6 +6,7 @@ import {
   createClient,
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
+import { sendPushToUser } from "@/lib/web-push";
 import type { PingItem, VendorMenu } from "@/types/database";
 
 const createPingSchema = z.object({
@@ -149,7 +151,7 @@ export async function POST(request: NextRequest) {
     const { data: vendor } = await supabase
       .from("vendors")
       .select(
-        "id, cart_name, category, is_online, stock_status, current_lat, current_lng"
+        "id, owner_id, cart_name, category, is_online, stock_status, current_lat, current_lng"
       )
       .eq("id", parsed.data.vendor_id)
       .maybeSingle();
@@ -269,6 +271,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    const checkinCode = String(randomInt(1000, 10000));
     const basePing = {
       buyer_id: user.id,
       vendor_id: vendor.id,
@@ -286,17 +289,17 @@ export async function POST(request: NextRequest) {
         ...basePing,
         meeting_point: parsed.data.meeting_point ?? null,
         order_note: parsed.data.order_note ?? null,
+        checkin_code: checkinCode,
       })
       .select(
         "*, vendor:vendors(id, cart_name, category, current_lat, current_lng)"
       )
       .single();
-    // Database lama belum punya kolom meeting_point/order_note
-    // (migrasi patungan belum dijalankan): simpan tanpa kolom itu,
-    // note_preset gabungan tetap terbaca terpisah oleh splitPingNote.
+    // Database lama belum punya kolom meeting_point/order_note/checkin_code
+    // (migrasi belum dijalankan): simpan tanpa kolom baru.
     if (
       insertErr &&
-      /meeting_point|order_note/.test(insertErr.message ?? "")
+      /meeting_point|order_note|checkin_code/.test(insertErr.message ?? "")
     ) {
       ({ data: createdPing, error: insertErr } = await supabase
         .from("pings")
@@ -310,6 +313,7 @@ export async function POST(request: NextRequest) {
           ...createdPing,
           meeting_point: parsed.data.meeting_point ?? null,
           order_note: parsed.data.order_note ?? null,
+          checkin_code: null,
         };
       }
     }
@@ -320,6 +324,14 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
+
+    // Best-effort background Web Push notification to vendor
+    void sendPushToUser(vendor.owner_id, {
+      title: `Panggilan baru untuk ${vendor.cart_name}!`,
+      body: `Jarak ${distanceMeters} m • ${parsed.data.meeting_point ?? parsed.data.note_preset}`,
+      url: "/vendor",
+      tag: `ping-${createdPing.id}`,
+    });
 
     return NextResponse.json({ ping: createdPing }, { status: 201 });
   } catch {

@@ -35,9 +35,9 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState<"form" | "buyer" | "vendor" | null>(
-    null
-  );
+  const [loading, setLoading] = useState<
+    "form" | "buyer" | "vendor" | "google" | null
+  >(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function performLogin(
@@ -98,6 +98,36 @@ function LoginForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void performLogin(email, password, "form");
+  }
+
+  async function handleGoogleLogin() {
+    setErrorMsg(null);
+    if (!isSupabaseConfigured()) {
+      setErrorMsg(
+        "Konfigurasi Supabase belum diisi di .env.local. Jalankan setup Supabase terlebih dahulu."
+      );
+      return;
+    }
+    setLoading("google");
+    try {
+      const supabase = createClient();
+      const redirectTo = `${window.location.origin}${
+        nextPath && nextPath.startsWith("/") ? nextPath : "/"
+      }`;
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo },
+      });
+      if (error) {
+        setErrorMsg(
+          "Login Google belum diaktifkan di Supabase Auth Providers. Gunakan email atau akun Demo Juri."
+        );
+      }
+    } catch {
+      setErrorMsg("Gagal menghubungkan ke Google. Silakan coba lagi.");
+    } finally {
+      setLoading(null);
+    }
   }
 
   return (
@@ -208,6 +238,25 @@ function LoginForm() {
                 <Loader2 className="h-4 w-4 animate-spin" />
               )}
               Masuk
+            </button>
+
+            <button
+              type="button"
+              disabled={loading !== null}
+              onClick={() => void handleGoogleLogin()}
+              className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-60"
+            >
+              {loading === "google" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#EA4335"
+                    d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"
+                  />
+                </svg>
+              )}
+              Masuk dengan Google (1-Ketuk)
             </button>
           </form>
 

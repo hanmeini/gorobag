@@ -5,10 +5,16 @@ import {
   createClient,
   isSupabaseServerConfigured,
 } from "@/lib/supabase/server";
+import { sendPushToUser } from "@/lib/web-push";
 import type { PingStatus } from "@/types/database";
 
 const updatePingSchema = z.object({
   status: z.enum(["accepted", "rejected", "completed", "expired"]),
+  checkin_code: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, "Kode serah terima harus 4 digit angka.")
+    .optional(),
 });
 
 export async function PATCH(
@@ -114,14 +120,53 @@ export async function PATCH(
       );
     }
 
-    const { data: updatedPing, error: updateErr } = await supabase
+    const updatePayload: { status: PingStatus; verified_at?: string } = {
+      status: nextStatus,
+    };
+
+    if (
+      isVendorOwner &&
+      nextStatus === "completed" &&
+      parsed.data.checkin_code !== undefined
+    ) {
+      const storedCode = (ping as { checkin_code?: string | null }).checkin_code;
+      if (storedCode && parsed.data.checkin_code !== storedCode) {
+        return NextResponse.json(
+          {
+            error:
+              "Kode serah terima tidak cocok. Minta 4 digit kode di layar pembeli.",
+          },
+          { status: 400 }
+        );
+      }
+      if (storedCode && parsed.data.checkin_code === storedCode) {
+        updatePayload.verified_at = new Date().toISOString();
+      }
+    }
+
+    let { data: updatedPing, error: updateErr } = await supabase
       .from("pings")
-      .update({ status: nextStatus })
+      .update(updatePayload)
       .eq("id", id)
       .select(
         "*, vendor:vendors(id, cart_name, category, current_lat, current_lng)"
       )
       .single();
+
+    if (
+      updateErr &&
+      updatePayload.verified_at &&
+      /verified_at/.test(updateErr.message ?? "")
+    ) {
+      ({ data: updatedPing, error: updateErr } = await supabase
+        .from("pings")
+        .update({ status: nextStatus })
+        .eq("id", id)
+        .select(
+          "*, vendor:vendors(id, cart_name, category, current_lat, current_lng)"
+        )
+        .single());
+    }
 
     if (updateErr || !updatedPing) {
       return NextResponse.json(
@@ -146,6 +191,38 @@ export async function PATCH(
         .from("profiles")
         .update({ trust_score: newTrustScore })
         .eq("id", ping.buyer_id);
+    }
+
+    // Best-effort background Web Push notification to buyer on status updates
+    if (isVendorOwner) {
+      const vendorLabel =
+        (
+          updatedPing.vendor as { cart_name?: string } | null | undefined
+        )?.cart_name ?? "Gerobak keliling";
+      const copy =
+        nextStatus === "accepted"
+          ? {
+              title: `${vendorLabel} menerima panggilanmu!`,
+              body: "Gerobak sedang menuju lokasimu. Pantau rute & kode serah terima di Geroobag.",
+            }
+          : nextStatus === "completed"
+            ? {
+                title: `Pesanan di ${vendorLabel} selesai`,
+                body: "Terima kasih! Beri ulasan singkat agar pedagang makin laris.",
+              }
+            : nextStatus === "rejected"
+              ? {
+                  title: `${vendorLabel} sedang tidak bisa menepi`,
+                  body: "Coba pilih gerobak aktif lainnya di sekitar kamu.",
+                }
+              : null;
+      if (copy) {
+        void sendPushToUser(ping.buyer_id, {
+          ...copy,
+          url: "/",
+          tag: `ping-${id}`,
+        });
+      }
     }
 
     return NextResponse.json({

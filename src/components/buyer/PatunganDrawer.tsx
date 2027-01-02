@@ -110,15 +110,32 @@ export default function PatunganDrawer({
   }
 
   async function handleLeave(p: GroupOrderSummary) {
+    if (
+      p.status === "reached" &&
+      !window.confirm(
+        "Target patungan sudah tercapai. Membatalkan slot sekarang akan mengurangi Trust Score Anda 10 poin. Lanjutkan?"
+      )
+    ) {
+      return;
+    }
     setBusyId(p.id);
     try {
       const res = await fetch(`/api/patungan/${p.id}`, { method: "DELETE" });
-      const json = (await res.json()) as { error?: string };
+      const json = (await res.json()) as {
+        error?: string;
+        trust_score?: number;
+      };
       if (!res.ok) {
         onToast(json.error ?? "Gagal keluar dari patungan.");
         return;
       }
-      onToast("Kamu keluar dari patungan.");
+      if (json.trust_score !== undefined) {
+        onToast(
+          `Kamu keluar dari patungan. Trust Score sekarang ${json.trust_score}.`
+        );
+      } else {
+        onToast("Kamu keluar dari patungan.");
+      }
       await refresh();
     } catch {
       onToast("Gangguan jaringan.");

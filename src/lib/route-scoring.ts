@@ -164,11 +164,16 @@ export function computeRouteRecommendation(input: {
   radarRows: RadarSignalRow[];
   historicalPings: HistoricalPingRow[];
   competitors: CompetitorVendorRow[];
+  trafficZones?: readonly TrafficZone[];
   now?: Date;
 }): RouteRecommendation {
   const now = input.now ?? new Date();
   const timeSlot = getWibTimeSlot(now);
   const nowMs = now.getTime();
+  const zones =
+    input.trafficZones && input.trafficZones.length > 0
+      ? input.trafficZones
+      : SEMARANG_TRAFFIC_ZONES;
 
   const filteredDemand =
     input.scope === "mine"
@@ -185,8 +190,8 @@ export function computeRouteRecommendation(input: {
       ? input.competitors.filter((c) => c.category === input.vendorCategory)
       : input.competitors;
 
-  // Score every Semarang traffic zone using Weighted Linear Combination (WLC)
-  const candidates: CandidateZoneScore[] = SEMARANG_TRAFFIC_ZONES.map(
+  // Score every traffic zone using Weighted Linear Combination (WLC)
+  const candidates: CandidateZoneScore[] = zones.map(
     (zone) => {
       let liveDemandCount = 0;
       let decayedDemandSum = 0;

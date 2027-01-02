@@ -22,6 +22,7 @@ import DemandHeatmapTab from "@/components/vendor/DemandHeatmapTab";
 import DrivingModePanel from "@/components/vendor/DrivingModePanel";
 import IncomingPingOverlay from "@/components/vendor/IncomingPingOverlay";
 import PatunganTab from "@/components/vendor/PatunganTab";
+import { enableBackgroundPushNotifications } from "@/components/PwaRegistrar";
 import { unlockAudio } from "@/lib/audio";
 import { formatDistance, formatRupiah } from "@/lib/geo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -55,6 +56,7 @@ export default function VendorDashboard({
   const [menus, setMenus] = useState<VendorMenu[]>(initialMenus);
   const [activePings, setActivePings] = useState<Ping[]>(initialActivePings);
   const [respondingPingId, setRespondingPingId] = useState<string | null>(null);
+  const [checkinCodeInput, setCheckinCodeInput] = useState("");
   const [audioUnlocked, setAudioUnlocked] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -155,14 +157,18 @@ export default function VendorDashboard({
 
   async function handlePingStatus(
     pingId: string,
-    status: "accepted" | "rejected" | "completed"
+    status: "accepted" | "rejected" | "completed",
+    checkinCode?: string
   ) {
     setRespondingPingId(pingId);
     try {
       const res = await fetch(`/api/pings/${pingId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({
+          status,
+          ...(checkinCode ? { checkin_code: checkinCode } : {}),
+        }),
       });
       const json = (await res.json()) as { ping?: Ping; error?: string };
       if (!res.ok) {
@@ -175,13 +181,19 @@ export default function VendorDashboard({
         setActivePings((prev) =>
           prev.map((p) => (p.id === pingId ? json.ping! : p))
         );
+        setCheckinCodeInput("");
         showToast("Pesanan diterima! Menuju lokasi pembeli.");
       } else if (status === "rejected") {
         setActivePings((prev) => prev.filter((p) => p.id !== pingId));
         showToast("Panggilan dilewati.");
       } else if (status === "completed") {
         setActivePings((prev) => prev.filter((p) => p.id !== pingId));
-        showToast("Pesanan selesai! Tercatat di Rekap Omzet.");
+        setCheckinCodeInput("");
+        showToast(
+          checkinCode
+            ? "Pesanan terverifikasi & selesai! Tercatat di Rekap Omzet."
+            : "Pesanan selesai! Tercatat di Rekap Omzet."
+        );
       }
     } catch {
       showToast("Gangguan jaringan.");
@@ -193,7 +205,13 @@ export default function VendorDashboard({
   function handleEnableAudio() {
     unlockAudio();
     setAudioUnlocked(true);
-    showToast("Suara otomatis Bahasa Indonesia aktif!");
+    void enableBackgroundPushNotifications().then((res) => {
+      showToast(
+        res.ok
+          ? `Suara otomatis aktif! ${res.reason}`
+          : "Suara otomatis Bahasa Indonesia aktif!"
+      );
+    });
   }
 
   async function handleLogout() {
@@ -355,20 +373,47 @@ export default function VendorDashboard({
                   </ul>
                 )}
 
+                <div className="mt-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+                  <label
+                    htmlFor="checkin-code-input"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-[#475569]"
+                  >
+                    Kode Serah Terima (Opsional — anti-omzet fiktif)
+                  </label>
+                  <input
+                    id="checkin-code-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={checkinCodeInput}
+                    onChange={(e) =>
+                      setCheckinCodeInput(e.target.value.replace(/\D/g, "").slice(0, 4))
+                    }
+                    placeholder="4 digit dari layar pembeli"
+                    className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-center font-mono text-lg font-black tracking-[0.3em] text-[#0F172A] outline-none focus:border-[#00AA13]"
+                  />
+                </div>
+
                 <button
                   type="button"
                   disabled={respondingPingId === acceptedPing.id}
                   onClick={() =>
-                    void handlePingStatus(acceptedPing.id, "completed")
+                    void handlePingStatus(
+                      acceptedPing.id,
+                      "completed",
+                      checkinCodeInput.length === 4 ? checkinCodeInput : undefined
+                    )
                   }
-                  className="mt-4 flex min-h-[76px] w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-4 py-4 text-lg font-black tracking-wide text-white shadow-sm transition-colors hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60"
+                  className="mt-3 flex min-h-[76px] w-full items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 px-4 py-4 text-lg font-black tracking-wide text-white shadow-sm transition-colors hover:bg-emerald-700 active:scale-[0.98] disabled:opacity-60"
                 >
                   {respondingPingId === acceptedPing.id ? (
                     <Loader2 className="h-6 w-6 animate-spin" />
                   ) : (
                     <CheckCircle2 className="h-6 w-6" />
                   )}
-                  PESANAN SELESAI
+                  {checkinCodeInput.length === 4
+                    ? "VERIFIKASI & SELESAI"
+                    : "PESANAN SELESAI"}
                 </button>
               </section>
             )}

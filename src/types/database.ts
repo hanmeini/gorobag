@@ -72,6 +72,10 @@ export interface Ping {
   meeting_point?: string | null;
   /** Catatan pesanan, mis. "Tidak pakai pedas". */
   order_note?: string | null;
+  /** Kode verifikasi 4 digit saat serah terima untuk mencegah ulasan/omzet fiktif. */
+  checkin_code?: string | null;
+  /** Waktu transaksi diverifikasi dengan kode check-in. */
+  verified_at?: string | null;
   status: PingStatus;
   created_at: string;
   updated_at: string;
@@ -336,6 +340,20 @@ export const GROUP_ORDER_STATUS_LABELS: Record<GroupOrderStatus, string> = {
   cancelled: "Dibatalkan pedagang",
   completed: "Selesai",
 };
+
+export interface TrafficZoneRecord {
+  id: string;
+  city: string;
+  label: string;
+  lat: number;
+  lng: number;
+  prior_pagi: number;
+  prior_siang: number;
+  prior_sore: number;
+  prior_malam: number;
+  context_note: string;
+  is_active: boolean;
+}
 
 export const REVIEW_QUICK_TAGS = [
   "Enak & hangat",

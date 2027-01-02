@@ -14,6 +14,8 @@ import { REVIEW_QUICK_TAGS, splitPingNote, type Ping } from "@/types/database";
 
 interface ActivePingTrackerProps {
   ping: Ping;
+  liveDistanceMeters?: number | null;
+  liveEtaMinutes?: number | null;
   onDismiss: () => void;
   onPingUpdated: (ping: Ping) => void;
   onToast: (message: string) => void;
@@ -21,6 +23,8 @@ interface ActivePingTrackerProps {
 
 export default function ActivePingTracker({
   ping,
+  liveDistanceMeters = null,
+  liveEtaMinutes = null,
   onDismiss,
   onPingUpdated,
   onToast,
@@ -213,6 +217,14 @@ export default function ActivePingTracker({
   }
 
   const isAccepted = ping.status === "accepted";
+  const displayDistance =
+    isAccepted && liveDistanceMeters !== null
+      ? liveDistanceMeters
+      : ping.distance_meters;
+  const displayEta =
+    isAccepted && liveEtaMinutes !== null
+      ? `±${liveEtaMinutes} menit`
+      : formatEta(displayDistance);
 
   return (
     <div className="fixed inset-x-3 bottom-4 z-40 mx-auto max-w-md rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-2xl md:left-5 md:right-auto md:mx-0">
@@ -239,12 +251,33 @@ export default function ActivePingTracker({
               {vendorName}
             </h3>
             <p className="text-xs text-[#475569]">
-              {formatDistance(ping.distance_meters)} •{" "}
+              {formatDistance(displayDistance)} •{" "}
               {formatRupiah(ping.estimated_total)}
+              {isAccepted && liveDistanceMeters !== null && (
+                <span className="ml-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                  LIVE
+                </span>
+              )}
             </p>
           </div>
         </div>
       </div>
+
+      {isAccepted && ping.checkin_code && (
+        <div className="mt-3 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5">
+          <div>
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">
+              Kode Serah Terima
+            </p>
+            <p className="text-[11px] font-medium text-emerald-800">
+              Sebutkan kode ini ke pedagang saat pesanan sampai.
+            </p>
+          </div>
+          <span className="rounded-xl bg-white px-3 py-1.5 font-mono text-lg font-black tracking-[0.2em] text-emerald-700 shadow-sm">
+            {ping.checkin_code}
+          </span>
+        </div>
+      )}
 
       <div className="mt-3 space-y-1 text-xs font-medium text-[#475569]">
         <p>📍 Titik temu: <strong className="text-[#0F172A]">{splitPingNote(ping).meetingPoint}</strong> di lokasimu.</p>
@@ -252,7 +285,7 @@ export default function ActivePingTracker({
           <p>📝 Catatan pesanan: <strong className="text-[#0F172A]">{splitPingNote(ping).orderNote}</strong></p>
         )}
         {isAccepted ? (
-          <p>🛒 Pedagang sudah menerima dan menuju lokasimu, estimasi tiba <strong className="text-[#0F172A]">{formatEta(ping.distance_meters)}</strong>.</p>
+          <p>🛒 Pedagang sudah menerima dan menuju lokasimu, estimasi tiba <strong className="text-[#0F172A]">{displayEta}</strong>.</p>
         ) : (
           <p>⏳ Panggilanmu sudah terkirim dan dibacakan ke pedagang. Dia punya waktu <strong className="text-[#0F172A]">5 menit</strong> (sampai {new Date(new Date(ping.created_at).getTime() + 5 * 60_000).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}) untuk menerima; kalau lewat, panggilan kedaluwarsa.</p>
         )}

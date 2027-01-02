@@ -3,7 +3,14 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo } from "react";
 import L from "leaflet";
-import { Circle, MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import {
+  Circle,
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  useMap,
+} from "react-leaflet";
 import { CATEGORY_LABELS, STOCK_STATUS_META, type NearbyVendor } from "@/types/database";
 
 export interface GeofenceOverlay {
@@ -19,6 +26,7 @@ interface VendorMapProps {
   selectedVendorId: string | null;
   onSelectVendor: (vendor: NearbyVendor) => void;
   geofenceCircles?: GeofenceOverlay[];
+  activeRouteGeometry?: [number, number][] | null;
   recenterSignal?: number;
 }
 
@@ -125,6 +133,7 @@ export default function VendorMap({
   selectedVendorId,
   onSelectVendor,
   geofenceCircles = [],
+  activeRouteGeometry = null,
   recenterSignal = 0,
 }: VendorMapProps) {
   const buyerIcon = useMemo(() => createBuyerIcon(), []);
@@ -167,6 +176,19 @@ export default function VendorMap({
           }}
         />
       ))}
+
+      {activeRouteGeometry && activeRouteGeometry.length >= 2 && (
+        <Polyline
+          positions={activeRouteGeometry}
+          pathOptions={{
+            color: "#00AA13",
+            weight: 5,
+            opacity: 0.88,
+            dashArray: "10 8",
+            lineCap: "round",
+          }}
+        />
+      )}
 
       <Marker
         position={[buyerLocation.lat, buyerLocation.lng]}

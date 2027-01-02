@@ -103,6 +103,11 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
     null
   );
   const [activePing, setActivePing] = useState<Ping | null>(null);
+  const [liveRoute, setLiveRoute] = useState<{
+    geometry: [number, number][];
+    distanceMeters: number;
+    etaMinutes: number;
+  } | null>(null);
   const [geofenceAlerts, setGeofenceAlerts] = useState<GeofenceAlert[]>([]);
   const [radarOpen, setRadarOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
@@ -277,6 +282,51 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
     };
   }, [profile, showToast]);
 
+  // Live OSRM polyline & dynamic ETA while vendor is heading to buyer
+  const trackedVendorCoords = useMemo(() => {
+    if (!activePing || activePing.status !== "accepted") return null;
+    const match = vendors.find((v) => v.id === activePing.vendor_id);
+    if (match) {
+      return `${match.current_lat.toFixed(4)},${match.current_lng.toFixed(4)}`;
+    }
+    if (activePing.vendor) {
+      return `${activePing.vendor.current_lat.toFixed(4)},${activePing.vendor.current_lng.toFixed(4)}`;
+    }
+    return null;
+  }, [activePing, vendors]);
+
+  useEffect(() => {
+    if (!activePing || activePing.status !== "accepted") {
+      setLiveRoute(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`/api/pings/${activePing.id}/route`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          json: {
+            geometry?: [number, number][];
+            distance_meters?: number;
+            eta_minutes?: number;
+          } | null
+        ) => {
+          if (cancelled || !json?.geometry) return;
+          setLiveRoute({
+            geometry: json.geometry,
+            distanceMeters: json.distance_meters ?? activePing.distance_meters,
+            etaMinutes: json.eta_minutes ?? 1,
+          });
+        }
+      )
+      .catch(() => {
+        // Keep last valid route on transient failure
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activePing, trackedVendorCoords]);
+
   // Geofence Radar Monitor: triggers chime & banner ONCE per vendor entry
   useEffect(() => {
     if (geofenceAlerts.length === 0 || vendors.length === 0) return;
@@ -427,6 +477,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
           setSelectedVendorId(vendor.id);
         }}
         geofenceCircles={geofenceCircles}
+        activeRouteGeometry={liveRoute?.geometry ?? null}
         recenterSignal={recenterSignal}
       />
 
@@ -1095,6 +1146,8 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
       {activePing && (
         <ActivePingTracker
           ping={activePing}
+          liveDistanceMeters={liveRoute?.distanceMeters ?? null}
+          liveEtaMinutes={liveRoute?.etaMinutes ?? null}
           onDismiss={() => setActivePing(null)}
           onPingUpdated={setActivePing}
           onToast={showToast}

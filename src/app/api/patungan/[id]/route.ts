@@ -228,34 +228,55 @@ export async function DELETE(
     if (order.status === "completed" || order.status === "cancelled") {
       return NextResponse.json({ error: "Patungan sudah selesai/dibatalkan." }, { status: 400 });
     }
+    const isReached = order.status === "reached";
     // Setelah target tercapai & deadline lewat, slot terkunci agar
     // pedagang tidak berangkat untuk peserta yang hilang.
-    if (
-      order.status === "reached" &&
-      new Date(order.deadline).getTime() <= Date.now()
-    ) {
+    if (isReached && new Date(order.deadline).getTime() <= Date.now()) {
       return NextResponse.json(
         { error: "Target sudah tercapai dan batas waktu lewat, slot tidak bisa dibatalkan. Hubungi pedagang di titik kumpul ya." },
         { status: 400 }
       );
     }
-    const { error } = await supabase
+    const { data: cancelledRows, error } = await supabase
       .from("group_order_members")
       .update({ status: "cancelled" })
       .eq("group_order_id", id)
       .eq("buyer_id", user.id)
-      .eq("status", "joined");
+      .eq("status", "joined")
+      .select("id");
     if (error) {
       if (isPatunganTableMissing(error)) {
         return NextResponse.json({ error: "Patungan belum diaktifkan di database." }, { status: 503 });
       }
       return NextResponse.json({ error: "Gagal keluar dari patungan." }, { status: 500 });
     }
+    // Komitmen patungan: membatalkan setelah target tercapai mengurangi Trust Score (-10).
+    let newTrustScore: number | undefined;
+    if (
+      isReached &&
+      (cancelledRows?.length ?? 0) > 0 &&
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    ) {
+      const admin = createAdminClient();
+      const { data: buyerProfile } = await admin
+        .from("profiles")
+        .select("trust_score")
+        .eq("id", user.id)
+        .maybeSingle();
+      newTrustScore = Math.max(0, (buyerProfile?.trust_score ?? 100) - 10);
+      await admin
+        .from("profiles")
+        .update({ trust_score: newTrustScore })
+        .eq("id", user.id);
+    }
     const [summary] = await summarizeGroupOrders([order], {
       myUserId: user.id,
       withMenus: true,
     });
-    return NextResponse.json({ patungan: summary });
+    return NextResponse.json({
+      patungan: summary,
+      ...(newTrustScore !== undefined ? { trust_score: newTrustScore } : {}),
+    });
   } catch {
     return NextResponse.json({ error: "Terjadi kesalahan server" }, { status: 500 });
   }

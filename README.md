@@ -122,7 +122,24 @@ Tersedia tombol masuk 1-klik langsung di halaman `/login`:
 - Semua validasi jarak (`<= 1 km`), status stok, batas rate-limit anti-prank, serta kalkulasi harga dijalankan di server (`/api/pings`).
 - Endpoint publik/pedagang `GET /api/demand` membulatkan koordinat ke 3 angka di belakang koma (~110 m) dan tidak pernah mengembalikan `buyer_id`.
 - Seluruh Route Handler memvalidasi input menggunakan `zod`.
+- **Verifikasi Serah Terima (`checkin_code`)**: Setiap ping menghasilkan kode 4 digit di layar pembeli yang dapat diverifikasi pedagang saat menyelesaikan transaksi untuk mencegah manipulasi omzet & ulasan fiktif.
+- **Komitmen Patungan**: Pembatalan slot setelah patungan mencapai target (`reached`) mengurangi `trust_score` pembeli `-10` poin.
 
+---
+
+## Upgrade Pack (PWA, Live ETA, Multi-Kota & Testing)
+- **PWA & Web Push (`src/app/manifest.ts`, `public/sw.js`, `/api/push/subscribe`)**: Mendukung instalasi ke layar utama & notifikasi latar belakang saat panggilan baru / status ping berubah. Opsional: isi `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, dan `VAPID_SUBJECT` di `.env.local`.
+- **Live ETA & Polyline Rute Pembeli (`/api/pings/[id]/route`)**: Setelah ping diterima (`accepted`), peta pembeli menampilkan garis rute jalan **OSRM** hijau dan jarak/ETA dinamis yang ikut bergerak mengikuti koordinat pedagang.
+- **Multi-City Traffic Zones (`public.traffic_zones`)**: Zona keramaian untuk *Route Scoring* dimuat dinamis dari Supabase (siap ekspansi ke luar Semarang), dengan fallback aman ke `SEMARANG_TRAFFIC_ZONES`.
+- **Login Google 1-Ketuk**: Tersedia di `/login` dan `/register` (aktifkan provider Google di Supabase Dashboard → Authentication → Providers).
+- **Automated Unit Tests (`Vitest`)**:
+  ```bash
+  npm test
+  ```
+
+## Model Bisnis & Keberlanjutan
+- **Gratis untuk PKL & Pembeli**: Fitur inti pelacakan, 1-Tap Ping, Radar, dan Patungan gratis untuk mempercepat adopsi.
+- **Pendapatan B2B & Fitur Premium**: Slot promosi gerobak unggulan di area tertentu, paket analitik rute lanjutan, serta kemitraan pemasok bahan baku UMKM / bumbu gerobak.
 
 ---
 

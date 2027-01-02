@@ -7,6 +7,7 @@ import {
   type DemandSignalRow,
   type HistoricalPingRow,
   type RadarSignalRow,
+  type TrafficZone,
 } from "@/lib/route-scoring";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -65,28 +66,58 @@ export async function GET(request: NextRequest) {
     ).toISOString();
 
     // Strictly select anonymized aggregate signals (NEVER buyer_id)
-    const [demandRes, radarRes, historyRes, compRes] = await Promise.all([
-      admin
-        .from("demand_requests")
-        .select("category, lat, lng, created_at")
-        .gt("expires_at", new Date().toISOString()),
-      admin
-        .from("geofence_alerts")
-        .select("category, target_lat, target_lng")
-        .eq("is_active", true),
-      admin
-        .from("pings")
-        .select("buyer_lat, buyer_lng, created_at, vendor_id")
-        .eq("status", "completed")
-        .gte("created_at", thirtyDaysAgo)
-        .limit(500),
-      admin
-        .from("vendors")
-        .select("id, category, current_lat, current_lng")
-        .eq("is_online", true)
-        .neq("stock_status", "sold_out")
-        .neq("id", vendor.id),
-    ]);
+    const cityFilter = searchParams.get("city")?.trim().toLowerCase() || "";
+    let zonesQuery = admin
+      .from("traffic_zones")
+      .select(
+        "id, label, lat, lng, prior_pagi, prior_siang, prior_sore, prior_malam, context_note"
+      )
+      .eq("is_active", true);
+    if (cityFilter) {
+      zonesQuery = zonesQuery.eq("city", cityFilter);
+    }
+
+    const [demandRes, radarRes, historyRes, compRes, zonesRes] =
+      await Promise.all([
+        admin
+          .from("demand_requests")
+          .select("category, lat, lng, created_at")
+          .gt("expires_at", new Date().toISOString()),
+        admin
+          .from("geofence_alerts")
+          .select("category, target_lat, target_lng")
+          .eq("is_active", true),
+        admin
+          .from("pings")
+          .select("buyer_lat, buyer_lng, created_at, vendor_id")
+          .eq("status", "completed")
+          .gte("created_at", thirtyDaysAgo)
+          .limit(500),
+        admin
+          .from("vendors")
+          .select("id, category, current_lat, current_lng")
+          .eq("is_online", true)
+          .neq("stock_status", "sold_out")
+          .neq("id", vendor.id),
+        zonesQuery,
+      ]);
+
+    const dynamicZones: TrafficZone[] | undefined =
+      !zonesRes.error && Array.isArray(zonesRes.data) && zonesRes.data.length > 0
+        ? zonesRes.data.map((z) => ({
+            id: String(z.id),
+            label: String(z.label),
+            lat: Number(z.lat),
+            lng: Number(z.lng),
+            priors: {
+              pagi: Number(z.prior_pagi),
+              siang: Number(z.prior_siang),
+              sore: Number(z.prior_sore),
+              malam: Number(z.prior_malam),
+            },
+            contextNote: String(z.context_note ?? ""),
+          }))
+        : undefined;
 
     const recommendation = computeRouteRecommendation({
       originLat: Number(vendor.current_lat),
@@ -97,6 +128,7 @@ export async function GET(request: NextRequest) {
       radarRows: (radarRes.data ?? []) as RadarSignalRow[],
       historicalPings: (historyRes.data ?? []) as HistoricalPingRow[],
       competitors: (compRes.data ?? []) as CompetitorVendorRow[],
+      trafficZones: dynamicZones,
     });
 
     // Try OSRM public foot routing for realistic pushcart street geometry
