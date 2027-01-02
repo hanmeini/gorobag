@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { Check, Loader2, MapPin, Volume2, X } from "lucide-react";
 import { buildPingAnnouncement, speakIndonesian } from "@/lib/audio";
 import { formatDistance, formatRupiah } from "@/lib/geo";
-import type { Ping } from "@/types/database";
+import { splitPingNote, type Ping } from "@/types/database";
 
 interface IncomingPingOverlayProps {
   ping: Ping;
@@ -68,11 +68,16 @@ export default function IncomingPingOverlay({
 
           <div className="mt-5 rounded-3xl border border-white/15 bg-white/10 p-5">
             <p className="text-xs font-bold uppercase tracking-wider text-green-300">
-              Catatan Pembeli
+              📍 Titik Temu Pembeli
             </p>
             <p className="mt-1 text-2xl font-extrabold leading-snug text-white">
-              “{ping.note_preset}”
+              “{splitPingNote(ping).meetingPoint}”
             </p>
+            {splitPingNote(ping).orderNote && (
+              <p className="mt-2 text-base font-semibold text-slate-200">
+                📝 Catatan pesanan: “{splitPingNote(ping).orderNote}”
+              </p>
+            )}
 
             {ping.items_json.length > 0 && (
               <ul className="mt-4 space-y-1.5 border-t border-white/15 pt-4 text-base font-semibold">

@@ -68,6 +68,10 @@ export interface Ping {
   items_json: PingItem[];
   estimated_total: number;
   note_preset: string;
+  /** Titik temu pembeli (dipisah dari catatan pesanan). */
+  meeting_point?: string | null;
+  /** Catatan pesanan, mis. "Tidak pakai pedas". */
+  order_note?: string | null;
   status: PingStatus;
   created_at: string;
   updated_at: string;
@@ -234,14 +238,104 @@ export const STOCK_STATUS_META: Record<
   },
 };
 
-export const PING_NOTE_PRESETS = [
+/** Preset titik temu: di mana pembeli menunggu gerobak. */
+export const MEETING_POINT_PRESETS = [
   "Tunggu depan gang",
   "Depan pagar biru",
+  "Depan minimarket",
+  "Di pinggir jalan besar",
+] as const;
+
+/** Preset catatan pesanan: bagaimana makanan disiapkan/dibayar. */
+export const ORDER_NOTE_PRESETS = [
   "Bungkus pisah kuah",
   "Tidak pakai pedas",
-  "Depan minimarket",
+  "Pedas sedang",
   "Bawa uang pas",
 ] as const;
+
+/** @deprecated Gunakan MEETING_POINT_PRESETS / ORDER_NOTE_PRESETS. */
+export const PING_NOTE_PRESETS = [
+  ...MEETING_POINT_PRESETS,
+  ...ORDER_NOTE_PRESETS,
+] as const;
+
+/** Pisahkan note_preset lama menjadi titik temu + catatan pesanan. */
+export function splitPingNote(ping: {
+  note_preset: string;
+  meeting_point?: string | null;
+  order_note?: string | null;
+}): { meetingPoint: string; orderNote: string | null } {
+  if (ping.meeting_point) {
+    return { meetingPoint: ping.meeting_point, orderNote: ping.order_note ?? null };
+  }
+  const note = ping.note_preset ?? "";
+  // Format gabungan baru: "Titik temu: X. Catatan: Y"
+  const combined = note.match(/^Titik temu: (.+?)(?:\. Catatan: (.+))?$/);
+  if (combined) {
+    return { meetingPoint: combined[1], orderNote: combined[2] ?? null };
+  }
+  if ((ORDER_NOTE_PRESETS as readonly string[]).includes(note)) {
+    return { meetingPoint: "lokasi kamu", orderNote: note };
+  }
+  return { meetingPoint: note || "lokasi kamu", orderNote: null };
+}
+
+// ---- Patungan titik kumpul (group order) ----
+export type GroupOrderStatus =
+  | "open"
+  | "reached"
+  | "failed"
+  | "cancelled"
+  | "completed";
+
+export interface GroupOrder {
+  id: string;
+  vendor_id: string;
+  title: string;
+  meeting_point: string;
+  meeting_lat: number;
+  meeting_lng: number;
+  min_participants: number;
+  max_participants: number;
+  min_total_amount: number;
+  deadline: string;
+  status: GroupOrderStatus;
+  created_at: string;
+  closed_at: string | null;
+}
+
+export interface GroupOrderMember {
+  id: string;
+  group_order_id: string;
+  buyer_id: string;
+  items_json: PingItem[];
+  amount: number;
+  status: "joined" | "cancelled";
+  created_at: string;
+  buyer_name?: string;
+}
+
+/** Patungan + agregat aman untuk ditampilkan ke pembeli/pedagang. */
+export interface GroupOrderSummary extends GroupOrder {
+  vendor_name: string;
+  vendor_category: VendorCategory;
+  participant_count: number;
+  total_amount: number;
+  distance_meters: number | null;
+  target_reached: boolean;
+  my_membership: { amount: number; items_json: PingItem[] } | null;
+  menus?: VendorMenu[];
+  members?: GroupOrderMember[];
+}
+
+export const GROUP_ORDER_STATUS_LABELS: Record<GroupOrderStatus, string> = {
+  open: "Sedang patungan",
+  reached: "Target tercapai",
+  failed: "Tidak tercapai",
+  cancelled: "Dibatalkan pedagang",
+  completed: "Selesai",
+};
 
 export const REVIEW_QUICK_TAGS = [
   "Enak & hangat",

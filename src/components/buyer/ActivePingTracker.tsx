@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { formatDistance, formatEta, formatRupiah } from "@/lib/geo";
-import { REVIEW_QUICK_TAGS, type Ping } from "@/types/database";
+import { REVIEW_QUICK_TAGS, splitPingNote, type Ping } from "@/types/database";
 
 interface ActivePingTrackerProps {
   ping: Ping;
@@ -240,14 +240,17 @@ export default function ActivePingTracker({
             </h3>
             <p className="text-xs text-[#475569]">
               {formatDistance(ping.distance_meters)} •{" "}
-              {formatRupiah(ping.estimated_total)} • {ping.note_preset}
+              {formatRupiah(ping.estimated_total)}
             </p>
           </div>
         </div>
       </div>
 
       <div className="mt-3 space-y-1 text-xs font-medium text-[#475569]">
-        <p>📍 Titik temu: <strong className="text-[#0F172A]">{ping.note_preset}</strong> di lokasimu.</p>
+        <p>📍 Titik temu: <strong className="text-[#0F172A]">{splitPingNote(ping).meetingPoint}</strong> di lokasimu.</p>
+        {splitPingNote(ping).orderNote && (
+          <p>📝 Catatan pesanan: <strong className="text-[#0F172A]">{splitPingNote(ping).orderNote}</strong></p>
+        )}
         {isAccepted ? (
           <p>🛒 Pedagang sudah menerima dan menuju lokasimu, estimasi tiba <strong className="text-[#0F172A]">{formatEta(ping.distance_meters)}</strong>.</p>
         ) : (

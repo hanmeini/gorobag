@@ -12,6 +12,7 @@ import {
   LogOut,
   Map,
   Volume2,
+  Users,
   VolumeX,
 } from "lucide-react";
 import JudgeDemoPanel from "@/components/demo/JudgeDemoPanel";
@@ -20,18 +21,20 @@ import AnalyticsTab from "@/components/vendor/AnalyticsTab";
 import DemandHeatmapTab from "@/components/vendor/DemandHeatmapTab";
 import DrivingModePanel from "@/components/vendor/DrivingModePanel";
 import IncomingPingOverlay from "@/components/vendor/IncomingPingOverlay";
+import PatunganTab from "@/components/vendor/PatunganTab";
 import { unlockAudio } from "@/lib/audio";
 import { formatDistance, formatRupiah } from "@/lib/geo";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   CATEGORY_LABELS,
+  splitPingNote,
   type Ping,
   type Profile,
   type Vendor,
   type VendorMenu,
 } from "@/types/database";
 
-type VendorTab = "drive" | "heatmap" | "analytics";
+type VendorTab = "drive" | "heatmap" | "patungan" | "analytics";
 
 interface VendorDashboardProps {
   initialProfile: Profile;
@@ -216,6 +219,11 @@ export default function VendorDashboard({
       icon: <Flame className="h-4 w-4" />,
     },
     {
+      id: "patungan",
+      label: "Patungan",
+      icon: <Users className="h-4 w-4" />,
+    },
+    {
       id: "analytics",
       label: "Rekap Omzet",
       icon: <BarChart3 className="h-4 w-4" />,
@@ -328,8 +336,8 @@ export default function VendorDashboard({
                       Pesanan Aktif
                     </span>
                     <h2 className="mt-2 text-xl font-extrabold text-[#0F172A]">
-                      {formatDistance(acceptedPing.distance_meters)} • “
-                      {acceptedPing.note_preset}”
+                      {formatDistance(acceptedPing.distance_meters)} • 📍{" "}
+                      {splitPingNote(acceptedPing).meetingPoint}
                     </h2>
                   </div>
                   <span className="text-lg font-black text-emerald-600">
@@ -375,6 +383,10 @@ export default function VendorDashboard({
           />
         )}
 
+        {activeTab === "patungan" && (
+          <PatunganTab vendor={vendor} onToast={showToast} />
+        )}
+
         {activeTab === "analytics" && <AnalyticsTab />}
       </main>
 
@@ -403,7 +415,7 @@ export default function VendorDashboard({
         aria-label="Navigasi pedagang"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-4">
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
             return (

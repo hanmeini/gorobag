@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { BellRing, Loader2, Minus, Plus, X } from "lucide-react";
 import { formatDistance, formatEta, formatRupiah } from "@/lib/geo";
 import {
-  PING_NOTE_PRESETS,
+  MEETING_POINT_PRESETS,
+  ORDER_NOTE_PRESETS,
   type NearbyVendor,
   type Ping,
 } from "@/types/database";
@@ -29,7 +30,8 @@ export default function PingModal({
 
   // Sengaja kosong: pembeli memilih sendiri, tidak ada menu/catatan pra-pilih.
   const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [notePreset, setNotePreset] = useState<string>("");
+  const [meetingPoint, setMeetingPoint] = useState<string>("");
+  const [orderNote, setOrderNote] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -54,8 +56,8 @@ export default function PingModal({
       setErrorMsg("Pilih minimal 1 porsi dulu ya.");
       return;
     }
-    if (!notePreset) {
-      setErrorMsg("Pilih catatan titik temu dulu ya.");
+    if (!meetingPoint) {
+      setErrorMsg("Pilih titik temu dulu ya, biar pedagang tahu kamu menunggu di mana.");
       return;
     }
     setErrorMsg(null);
@@ -74,7 +76,11 @@ export default function PingModal({
           buyer_lat: buyerLocation.lat,
           buyer_lng: buyerLocation.lng,
           items_json: itemsPayload,
-          note_preset: notePreset,
+          meeting_point: meetingPoint,
+          order_note: orderNote || undefined,
+          note_preset: orderNote
+            ? `Titik temu: ${meetingPoint}. Catatan: ${orderNote}`
+            : `Titik temu: ${meetingPoint}`,
         }),
       });
 
@@ -186,19 +192,45 @@ export default function PingModal({
           )}
         </div>
 
-        {/* Note preset chips */}
+        {/* Titik temu (di mana pembeli menunggu) */}
         <div className="mt-4">
           <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#475569]">
-            Catatan Cepat (Dibacakan Suara ke Pedagang)
+            📍 Titik Temu (Kamu Menunggu Di Mana)
           </h3>
           <div className="flex flex-wrap gap-2">
-            {PING_NOTE_PRESETS.map((preset) => {
-              const active = notePreset === preset;
+            {MEETING_POINT_PRESETS.map((preset) => {
+              const active = meetingPoint === preset;
               return (
                 <button
                   key={preset}
                   type="button"
-                  onClick={() => setNotePreset(notePreset === preset ? "" : preset)}
+                  onClick={() => setMeetingPoint(meetingPoint === preset ? "" : preset)}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    active
+                      ? "border-[#00AA13] bg-[#00AA13] text-white"
+                      : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:bg-slate-100"
+                  }`}
+                >
+                  {preset}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Catatan pesanan (opsional, terpisah dari titik temu) */}
+        <div className="mt-4">
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#475569]">
+            📝 Catatan Pesanan (Opsional, Dibacakan ke Pedagang)
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {ORDER_NOTE_PRESETS.map((preset) => {
+              const active = orderNote === preset;
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setOrderNote(orderNote === preset ? "" : preset)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "border-[#00AA13] bg-[#00AA13] text-white"
@@ -223,7 +255,7 @@ export default function PingModal({
         </div>
 
         <div className="mt-3 space-y-1 rounded-2xl bg-green-50 px-4 py-3 text-xs font-medium text-[#475569]">
-          <p>📍 Titik temu: <strong className="text-[#0F172A]">{buyerLocation.label ?? "lokasi kamu"}</strong>{notePreset ? ` — ${notePreset}` : ""}</p>
+          <p>📍 Titik temu: <strong className="text-[#0F172A]">{buyerLocation.label ?? "lokasi kamu"}</strong>{meetingPoint ? ` — ${meetingPoint}` : ""}</p>
           <p>🛒 Estimasi gerobak tiba: <strong className="text-[#0F172A]">{formatEta(vendor.distance_meters)}</strong> setelah pedagang menerima.</p>
           <p>⏳ Pedagang punya waktu <strong className="text-[#0F172A]">5 menit</strong> untuk konfirmasi; lewat itu panggilan dianggap kedaluwarsa dan kamu bebas panggil gerobak lain.</p>
         </div>

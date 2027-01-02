@@ -20,7 +20,9 @@ const createPingSchema = z.object({
     )
     .max(20)
     .default([]),
-  note_preset: z.string().trim().min(1).max(120).default("Tunggu depan gang"),
+  note_preset: z.string().trim().min(1).max(200).default("Tunggu depan gang"),
+  meeting_point: z.string().trim().min(1).max(120).optional(),
+  order_note: z.string().trim().max(120).optional(),
 });
 
 export async function GET() {
@@ -267,23 +269,50 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const { data: createdPing, error: insertErr } = await supabase
+    const basePing = {
+      buyer_id: user.id,
+      vendor_id: vendor.id,
+      buyer_lat: parsed.data.buyer_lat,
+      buyer_lng: parsed.data.buyer_lng,
+      distance_meters: distanceMeters,
+      items_json: itemsJson,
+      estimated_total: estimatedTotal,
+      note_preset: parsed.data.note_preset,
+      status: "pending",
+    };
+    let { data: createdPing, error: insertErr } = await supabase
       .from("pings")
       .insert({
-        buyer_id: user.id,
-        vendor_id: vendor.id,
-        buyer_lat: parsed.data.buyer_lat,
-        buyer_lng: parsed.data.buyer_lng,
-        distance_meters: distanceMeters,
-        items_json: itemsJson,
-        estimated_total: estimatedTotal,
-        note_preset: parsed.data.note_preset,
-        status: "pending",
+        ...basePing,
+        meeting_point: parsed.data.meeting_point ?? null,
+        order_note: parsed.data.order_note ?? null,
       })
       .select(
         "*, vendor:vendors(id, cart_name, category, current_lat, current_lng)"
       )
       .single();
+    // Database lama belum punya kolom meeting_point/order_note
+    // (migrasi patungan belum dijalankan): simpan tanpa kolom itu,
+    // note_preset gabungan tetap terbaca terpisah oleh splitPingNote.
+    if (
+      insertErr &&
+      /meeting_point|order_note/.test(insertErr.message ?? "")
+    ) {
+      ({ data: createdPing, error: insertErr } = await supabase
+        .from("pings")
+        .insert(basePing)
+        .select(
+          "*, vendor:vendors(id, cart_name, category, current_lat, current_lng)"
+        )
+        .single());
+      if (createdPing) {
+        createdPing = {
+          ...createdPing,
+          meeting_point: parsed.data.meeting_point ?? null,
+          order_note: parsed.data.order_note ?? null,
+        };
+      }
+    }
 
     if (insertErr || !createdPing) {
       return NextResponse.json(

@@ -1,6 +1,6 @@
 "use client";
 
-import type { PingItem } from "@/types/database";
+import { splitPingNote, type PingItem } from "@/types/database";
 
 let sharedAudioContext: AudioContext | null = null;
 
@@ -92,12 +92,15 @@ export function buildPingAnnouncement(ping: {
   items_json: PingItem[];
   distance_meters: number;
   note_preset: string;
+  meeting_point?: string | null;
+  order_note?: string | null;
 }): string {
   const itemSummary =
     ping.items_json.length > 0
       ? ping.items_json.map((i) => `${i.qty} ${i.item_name}`).join(", ")
       : "pesanan baru";
-  return `Ada panggilan baru, ${itemSummary}, jarak ${ping.distance_meters} meter, catatan: ${ping.note_preset}.`;
+  const { meetingPoint, orderNote } = splitPingNote(ping);
+  return `Ada panggilan baru, ${itemSummary}, jarak ${ping.distance_meters} meter, titik temu: ${meetingPoint}${orderNote ? `, catatan pesanan: ${orderNote}` : ""}.`;
 }
 
 /**

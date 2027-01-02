@@ -8,9 +8,10 @@
 
 ### Sisi Pembeli (`/`)
 - **Peta Gerobak Real-Time (Guest-Friendly):** Peta interaktif Semarang (Leaflet + CartoDB Voyager) dengan pin SVG kustom & filter kategori tanpa perlu login untuk melihat gerobak aktif.
-- **1-Tap Ping & Anti-Prank Server Guard:** Panggil gerobak dengan preset catatan cepat. Server (`/api/pings`) memvalidasi jarak Haversine (`<= 1000 m`), status stok (`!= 'sold_out'`), batas 1 panggilan aktif, maks. 3 panggilan/jam, skor kepercayaan (`trust_score >= 50`), serta menghitung total estimasi langsung dari harga database.
+- **1-Tap Ping & Anti-Prank Server Guard:** Panggil gerobak dengan preset titik temu dan catatan pesanan yang terpisah. Server (`/api/pings`) memvalidasi jarak Haversine (`<= 1000 m`), status stok (`!= 'sold_out'`), batas 1 panggilan aktif, maks. 3 panggilan/jam, skor kepercayaan (`trust_score >= 50`), serta menghitung total estimasi langsung dari harga database.
 - **Live Ping Status & Ulasan Cepat:** Pantau status panggilan (*Menunggu → Pedagang Menuju Lokasi → Selesai*) via Supabase Realtime dan beri ulasan 1-ketuk pasca transaksi.
 - **Geofence Radar Alert:** Setel kategori jajanan & radius (300m / 400m / 500m). Bunyi lonceng gerobak Web Audio otomatis berbunyi sekali ketika gerobak yang sesuai masuk ke radius Anda.
+- **Patungan Titik Kumpul:** Ikut patungan yang dibuka pedagang di titik kumpul terdekat dengan pesananmu sendiri; target peserta/nominal dan batas waktu terlihat, bayar di tempat saat kumpul.
 - **“Lagi Pengen” (Anonim):** Kirim sinyal permintaan kategori makanan di lokasi Anda (rate limit 1× per kategori per jam; koordinat disamarkan ~110 m saat ditampilkan di heatmap).
 
 ### Sisi Pedagang (`/vendor`)
@@ -19,6 +20,7 @@
 - **Incoming Ping Fullscreen + Indonesian Voice TTS:** Saat ada panggilan masuk, layar menampilkan overlay kontras tinggi **TERIMA / LEWATI** sekaligus membacakan pesanan via `window.speechSynthesis` (`lang = 'id-ID'`) dengan *fallback chime* Web Audio.
 - **Status Stok 1-Ketuk & Kelola Menu:** Tombol besar *Masih Banyak / Tinggal Sedikit / Habis*. Menekan **Habis** langsung menyembunyikan gerobak dari peta pembeli & menolak panggilan pending secara otomatis.
 - **Zona Ramai (*Demand Heatmap* & Rekomendasi Rute Terbaik):** Peta panas `leaflet.heat` dari `/api/demand` (koordinat dibulatkan 3 desimal tanpa `buyer_id`) plus **Spatial-Temporal Weighted Scoring** murni TypeScript (`/api/vendor/route-recommendation`) dari 5 faktor (*Lagi Pengen* ber-*time-decay*, Radar pembeli aktif, pola historis slot jam WIB, profil keramaian kawasan Semarang, dan penalti kompetitor 500 m) dengan garis rute jalan **OSRM** & tombol suara **Bacakan Rute**.
+- **Patungan Titik Kumpul (tab Patungan):** Pedagang membuka satu titik kumpul dengan target peserta, target nominal minimal belanja bersama, dan batas waktu; pembeli sekitar bergabung (login wajib, 1 akun 1 slot, radius 1,5 km, maks. 2 patungan aktif). Status otomatis tercapai/gagal saat batas waktu lewat; pedagang bisa menutup, membatalkan, atau menyelesaikan. Tanpa pembayaran online — peserta bayar pesanannya masing-masing di tempat.
 - **Rekap Omzet & Rute Terlaris:** Ringkasan pesanan selesai hari ini, estimasi omzet, rata-rata rating, dan Top 3 area terbaik (grid ~200 m).
 
 ### Panel Evaluator Juri (`Mode Demo Juri`)
@@ -55,6 +57,8 @@
 | `demand_requests` | Sinyal "Lagi Pengen" (berlaku 2 jam, RLS ketat & GET dianonimkan 3 desimal) |
 | `geofence_alerts` | Pengaturan Radar peringatan radius milik pembeli |
 | `reviews` | Ulasan cepat & rating 1–5 untuk pesanan `completed` |
+| `group_orders` | Patungan titik kumpul dibuka pedagang (target peserta/nominal, batas waktu, status) |
+| `group_order_members` | Peserta patungan, 1 akun 1 slot, harga dihitung server dari menu |
 
 ---
 

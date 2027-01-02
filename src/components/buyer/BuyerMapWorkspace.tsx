@@ -19,6 +19,7 @@ import {
   Radar,
   Store,
   User,
+  Users,
   ChevronRight,
   List,
   X,
@@ -26,6 +27,7 @@ import {
 import ActivePingTracker from "@/components/buyer/ActivePingTracker";
 import DemandModal from "@/components/buyer/DemandModal";
 import GeofenceRadarDrawer from "@/components/buyer/GeofenceRadarDrawer";
+import PatunganDrawer from "@/components/buyer/PatunganDrawer";
 import PingModal from "@/components/buyer/PingModal";
 import VendorDetailSheet from "@/components/buyer/VendorDetailSheet";
 import JudgeDemoPanel from "@/components/demo/JudgeDemoPanel";
@@ -106,6 +108,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   const [listOpen, setListOpen] = useState(false);
   const [promoVisible, setPromoVisible] = useState(true);
   const [demandOpen, setDemandOpen] = useState(false);
+  const [patunganOpen, setPatunganOpen] = useState(false);
   const [radarBanner, setRadarBanner] = useState<RadarMatchBanner | null>(null);
   const [lastDemand, setLastDemand] = useState<{ category: VendorCategory; expiresAt: string } | null>(null);
   const notifiedVendorIdsRef = useRef<Set<string>>(new Set());
@@ -704,6 +707,15 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
             Radar{geofenceAlerts.length > 0 ? ` (${geofenceAlerts.length})` : ""}
           </span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => setPatunganOpen(true)}
+          className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-4 text-xs font-bold text-[#0F172A] shadow-lg transition-colors hover:border-[#00AA13] hover:bg-green-50"
+        >
+          <Users className="h-4 w-4 text-[#475569]" />
+          <span>Patungan</span>
+        </button>
       </div>
 
       {/* Nearby cart cards (GoFood-style horizontal list) */}
@@ -922,7 +934,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
         aria-label="Navigasi utama"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           <button
             type="button"
             onClick={() => {
@@ -964,6 +976,14 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
           >
             <Flame className="h-5 w-5" />
             Lagi Pengen
+          </button>
+          <button
+            type="button"
+            onClick={() => setPatunganOpen(true)}
+            className="flex min-h-[62px] flex-col items-center justify-center gap-1 text-[11px] font-bold text-[#475569]"
+          >
+            <Users className="h-5 w-5" />
+            Patungan
           </button>
           {profile?.role === "vendor" ? (
             <Link
@@ -1130,6 +1150,16 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
         <div className="fixed bottom-24 left-4 z-20 md:bottom-6 rounded-full border border-green-200 bg-white/95 px-3.5 py-2 text-xs font-bold text-[#00880F] shadow-lg">
           🔥 Lagi Pengen {CATEGORY_LABELS[lastDemand.category]} aktif s.d. {new Date(lastDemand.expiresAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
         </div>
+      )}
+
+      {patunganOpen && (
+        <PatunganDrawer
+          buyerLocation={buyerLocation}
+          isLoggedIn={Boolean(profile)}
+          onClose={() => setPatunganOpen(false)}
+          onRequireLogin={() => router.push("/login")}
+          onToast={showToast}
+        />
       )}
 
       {/* Toast */}
