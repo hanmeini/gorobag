@@ -2,8 +2,8 @@ import type { VendorCategory } from "@/types/database";
 
 /**
  * Ilustrasi kategori makanan & logo orisinal Geroobag (inline SVG).
- * Ilustrasi adegan (login/register/banner/empty-state) memakai unDraw
- * dari public/illustrations/ — lihat atribusi di README.
+ * Ilustrasi adegan (login/register/banner/empty-state) adalah SVG orisinal
+ * flat cerah di public/illustrations/, sekeluarga dengan ilustrasi kategori.
  */
 
 const CATEGORY_BG: Record<VendorCategory, string> = {

@@ -124,4 +124,4 @@ Tersedia tombol masuk 1-klik langsung di halaman `/login`:
 
 ## Atribusi Ilustrasi
 
-Ilustrasi vektor di `public/illustrations/` (`street-food.svg`, `eating-together.svg`, `deliveries.svg`, `location-search.svg`) berasal dari [unDraw](https://undraw.co) oleh Katerina Limpitsouni, dipakai di bawah [lisensi unDraw](https://undraw.co/license) yang mengizinkan penggunaan gratis untuk keperluan komersial maupun nonkomersial, termasuk modifikasi (warna aksen disesuaikan ke hijau Geroobag `#00AA13`), tanpa kewajiban atribusi. Ilustrasi kategori makanan dan logo gerobak adalah karya orisinal tim Geroobag.
+Seluruh ilustrasi vektor Geroobag adalah karya orisinal tim Geroobag: ilustrasi adegan di `public/illustrations/` (`street-food.svg`, `eating-together.svg`, `deliveries.svg`, `location-search.svg`) bergaya flat cerah khas aplikasi Indonesia dengan brand hijau Geroobag `#00AA13`, serta ilustrasi kategori makanan dan logo gerobak di `src/components/illustrations.tsx`.
