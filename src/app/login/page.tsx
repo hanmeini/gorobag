@@ -30,6 +30,8 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get("next");
+  const reason = searchParams.get("reason");
+  const vendorName = searchParams.get("vendor");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -136,6 +138,12 @@ function LoginForm() {
               </p>
             </div>
           </div>
+
+          {reason === "ping" && (
+            <div role="status" className="mb-5 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-[#065F46]">
+              Masuk dulu ya, biar pedagang tahu siapa yang memanggil dan panggilan iseng bisa dicegah. Habis masuk kamu langsung kembali memanggil{vendorName ? <> <strong>{vendorName}</strong></> : " gerobaknya"}.
+            </div>
+          )}
 
           {errorMsg && (
             <div

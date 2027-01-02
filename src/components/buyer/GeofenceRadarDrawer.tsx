@@ -31,11 +31,12 @@ export default function GeofenceRadarDrawer({
   onRequireLogin,
   onToast,
 }: GeofenceRadarDrawerProps) {
-  const [category, setCategory] = useState<VendorCategory>("bakso");
+  const [category, setCategory] = useState<VendorCategory | null>(null);
   const [radiusMeters, setRadiusMeters] = useState<number>(400);
   const [saving, setSaving] = useState(false);
 
   async function handleCreateAlert() {
+    if (!category) { onToast("Pilih kategori radarnya dulu ya."); return; }
     if (!isLoggedIn) {
       onRequireLogin();
       return;
@@ -121,6 +122,10 @@ export default function GeofenceRadarDrawer({
           </button>
         </div>
 
+        <p className="mt-3 rounded-2xl bg-green-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[#475569]">
+          <strong className="text-[#0F172A]">Radar</strong> mengabari kamu saat gerobak kategori ini masuk radius dari <strong className="text-[#0F172A]">{buyerLocation.label}</strong>. Beda dengan <strong className="text-[#0F172A]">Lagi Pengen</strong>, yang memberi tahu pedagang bahwa kamu lagi pengen jajan.
+        </p>
+
         {/* Add alert form */}
         <div className="mt-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3">
           <div>
@@ -169,7 +174,7 @@ export default function GeofenceRadarDrawer({
 
           <button
             type="button"
-            disabled={saving}
+            disabled={saving || !category}
             onClick={() => void handleCreateAlert()}
             className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#00AA13] text-sm font-bold text-white hover:bg-[#00880F] disabled:opacity-60"
           >
@@ -203,7 +208,7 @@ export default function GeofenceRadarDrawer({
                       {CATEGORY_LABELS[alert.category]}
                     </p>
                     <p className="text-xs text-[#475569]">
-                      Radius {alert.radius_meters} m • Aktif memantau
+                      Radius {alert.radius_meters} m • Aktif sejak {new Date(alert.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short" })} • Berlaku sampai kamu matikan
                     </p>
                   </div>
                   <button

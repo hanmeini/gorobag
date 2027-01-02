@@ -9,7 +9,7 @@ import {
   Star,
   X,
 } from "lucide-react";
-import { formatDistance, formatRupiah } from "@/lib/geo";
+import { formatDistance, formatEta, formatRupiah } from "@/lib/geo";
 import { REVIEW_QUICK_TAGS, type Ping } from "@/types/database";
 
 interface ActivePingTrackerProps {
@@ -246,6 +246,15 @@ export default function ActivePingTracker({
         </div>
       </div>
 
+      <div className="mt-3 space-y-1 text-xs font-medium text-[#475569]">
+        <p>📍 Titik temu: <strong className="text-[#0F172A]">{ping.note_preset}</strong> di lokasimu.</p>
+        {isAccepted ? (
+          <p>🛒 Pedagang sudah menerima dan menuju lokasimu, estimasi tiba <strong className="text-[#0F172A]">{formatEta(ping.distance_meters)}</strong>.</p>
+        ) : (
+          <p>⏳ Panggilanmu sudah terkirim dan dibacakan ke pedagang. Dia punya waktu <strong className="text-[#0F172A]">5 menit</strong> (sampai {new Date(new Date(ping.created_at).getTime() + 5 * 60_000).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}) untuk menerima; kalau lewat, panggilan kedaluwarsa.</p>
+        )}
+      </div>
+
       {/* Progress steps */}
       <div className="mt-3 grid grid-cols-3 gap-1.5">
         <div className="h-1.5 rounded-full bg-[#00AA13]" />
@@ -255,6 +264,11 @@ export default function ActivePingTracker({
           }`}
         />
         <div className="h-1.5 rounded-full bg-[#E2E8F0]" />
+      </div>
+      <div className="mt-1 grid grid-cols-3 text-center text-[10px] font-bold text-[#475569]">
+        <span className="text-[#00880F]">Terkirim</span>
+        <span className={isAccepted ? "text-emerald-600" : ""}>Diterima pedagang</span>
+        <span>Selesai</span>
       </div>
 
       <button

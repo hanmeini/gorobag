@@ -120,6 +120,14 @@ export function formatDistance(meters: number): string {
   return `${meters} m`;
 }
 
+/** Estimasi gerobak jalan kaki ~4 km/jam menuju titik pembeli. */
+export function estimateEtaMinutes(meters: number): number {
+  return Math.max(1, Math.ceil(meters / (4000 / 60)));
+}
+export function formatEta(meters: number): string {
+  return `±${estimateEtaMinutes(meters)} menit`;
+}
+
 export function formatRupiah(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",

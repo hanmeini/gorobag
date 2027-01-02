@@ -107,6 +107,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   const [promoVisible, setPromoVisible] = useState(true);
   const [demandOpen, setDemandOpen] = useState(false);
   const [radarBanner, setRadarBanner] = useState<RadarMatchBanner | null>(null);
+  const [lastDemand, setLastDemand] = useState<{ category: VendorCategory; expiresAt: string } | null>(null);
   const notifiedVendorIdsRef = useRef<Set<string>>(new Set());
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -149,6 +150,34 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   useEffect(() => {
     void fetchNearbyVendors();
   }, [fetchNearbyVendors]);
+
+  // Pulihkan status Lagi Pengen yang masih berlaku
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("geroobag-last-demand");
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { category: VendorCategory; expiresAt: string };
+      if (new Date(parsed.expiresAt).getTime() > Date.now()) setLastDemand(parsed);
+      else localStorage.removeItem("geroobag-last-demand");
+    } catch { /* abaikan */ }
+  }, []);
+
+  // Lanjutkan ping yang tertunda login: kembali ke detail + buka modal ping
+  const pendingPingHandledRef = useRef(false);
+  useEffect(() => {
+    if (!profile || pendingPingHandledRef.current || vendors.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const pingVendorId = params.get("ping") ?? sessionStorage.getItem("geroobag-pending-ping");
+    if (!pingVendorId) return;
+    const vendor = vendors.find((v) => v.id === pingVendorId);
+    if (!vendor) return;
+    pendingPingHandledRef.current = true;
+    sessionStorage.removeItem("geroobag-pending-ping");
+    window.history.replaceState(null, "", "/");
+    setSelectedVendorId(vendor.id);
+    setPingTargetVendor(vendor);
+    showToast(`Lanjut panggil ${vendor.cart_name} ya.`);
+  }, [profile, vendors, showToast]);
 
   // Fetch active pings & geofence alerts when logged in
   const fetchBuyerSessionData = useCallback(async () => {
@@ -363,7 +392,8 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
   function handlePingClick(vendor: NearbyVendor) {
     unlockAudio();
     if (!profile) {
-      router.push("/login");
+      sessionStorage.setItem("geroobag-pending-ping", vendor.id);
+      router.push(`/login?next=${encodeURIComponent(`/?ping=${vendor.id}`)}&reason=ping&vendor=${encodeURIComponent(vendor.cart_name)}`);
       return;
     }
     if (
@@ -413,7 +443,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
                     </span>
                     <span className="hidden items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white sm:inline-flex">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
-                      {vendors.length} Gerobak Aktif
+                      {loadingVendors ? "Memuat gerobak…" : `${vendors.length} Gerobak Aktif`}
                     </span>
                   </div>
                   <p className="flex items-center gap-1 truncate text-[11px] font-semibold text-green-50">
@@ -542,6 +572,12 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
               </button>
             ))}
           </div>
+
+          {searchQuery.trim() && (
+            <p className="pointer-events-auto self-start rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-[#0F172A] shadow-sm">
+              Hasil untuk &ldquo;{searchQuery.trim()}&rdquo;: {displayedVendors.length} gerobak
+            </p>
+          )}
 
           {/* Promo banner vektor ala GoFood (bisa ditutup) */}
           {promoVisible && !selectedVendor && !activePing && (
@@ -975,7 +1011,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
       )}
 
       {/* Empty state dengan ilustrasi */}
-      {!loadingVendors && displayedVendors.length === 0 && !selectedVendor && !activePing && (
+      {!loadingVendors && displayedVendors.length === 0 && !selectedVendor && (
         <div className="pointer-events-none fixed inset-x-4 bottom-24 z-20 flex justify-center md:bottom-6">
           <div className="pointer-events-auto w-full max-w-sm rounded-3xl border border-[#E2E8F0] bg-white/95 px-5 pb-4 pt-2 text-center shadow-lg backdrop-blur">
             <Image
@@ -1049,7 +1085,7 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
       {pingTargetVendor && (
         <PingModal
           vendor={pingTargetVendor}
-          buyerLocation={{ lat: buyerLocation.lat, lng: buyerLocation.lng }}
+          buyerLocation={{ lat: buyerLocation.lat, lng: buyerLocation.lng, label: buyerLocation.label }}
           onClose={() => setPingTargetVendor(null)}
           onSuccess={(createdPing) => {
             setPingTargetVendor(null);
@@ -1078,13 +1114,22 @@ export default function BuyerMapWorkspace({ profile }: BuyerMapWorkspaceProps) {
         <DemandModal
           buyerLocation={buyerLocation}
           onClose={() => setDemandOpen(false)}
-          onSuccess={(cat) => {
+          onSuccess={(cat, expiresAt) => {
             setDemandOpen(false);
+            const expiry = expiresAt ?? new Date(Date.now() + 2 * 60 * 60_000).toISOString();
+            setLastDemand({ category: cat, expiresAt: expiry });
+            try { localStorage.setItem("geroobag-last-demand", JSON.stringify({ category: cat, expiresAt: expiry })); } catch { /* abaikan */ }
             showToast(
-              `Sinyal Lagi Pengen ${CATEGORY_LABELS[cat]} terkirim! (Anonim)`
+              `Sinyal Lagi Pengen ${CATEGORY_LABELS[cat]} aktif sampai ${new Date(expiry).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}. Lokasimu disamarkan ke pedagang.`
             );
           }}
         />
+      )}
+
+      {lastDemand && new Date(lastDemand.expiresAt).getTime() > Date.now() && !demandOpen && (
+        <div className="fixed bottom-24 left-4 z-20 md:bottom-6 rounded-full border border-green-200 bg-white/95 px-3.5 py-2 text-xs font-bold text-[#00880F] shadow-lg">
+          🔥 Lagi Pengen {CATEGORY_LABELS[lastDemand.category]} aktif s.d. {new Date(lastDemand.expiresAt).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}
+        </div>
       )}
 
       {/* Toast */}

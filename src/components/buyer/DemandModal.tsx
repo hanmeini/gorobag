@@ -11,7 +11,7 @@ import {
 interface DemandModalProps {
   buyerLocation: { lat: number; lng: number; label: string };
   onClose: () => void;
-  onSuccess: (category: VendorCategory) => void;
+  onSuccess: (category: VendorCategory, expiresAt?: string) => void;
 }
 
 export default function DemandModal({
@@ -19,11 +19,12 @@ export default function DemandModal({
   onClose,
   onSuccess,
 }: DemandModalProps) {
-  const [category, setCategory] = useState<VendorCategory>("bakso");
+  const [category, setCategory] = useState<VendorCategory | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function handleSubmit() {
+    if (!category) { setErrorMsg("Pilih kategorinya dulu ya."); return; }
     setErrorMsg(null);
     setSubmitting(true);
     try {
@@ -36,12 +37,12 @@ export default function DemandModal({
           lng: buyerLocation.lng,
         }),
       });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
+      const json = (await res.json()) as { ok?: boolean; error?: string; expires_at?: string };
       if (!res.ok) {
         setErrorMsg(json.error ?? "Gagal mengirim permintaan.");
         return;
       }
-      onSuccess(category);
+      onSuccess(category, json.expires_at);
     } catch {
       setErrorMsg("Gangguan jaringan. Silakan coba kembali.");
     } finally {
@@ -81,6 +82,10 @@ export default function DemandModal({
           </button>
         </div>
 
+        <p className="mt-3 rounded-2xl bg-green-50 px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[#475569]">
+          <strong className="text-[#0F172A]">Lagi Pengen</strong> memberi tahu pedagang di sekitar bahwa ada yang pengen jajan ini, biar mereka lewat sini. Beda dengan <strong className="text-[#0F172A]">Radar</strong>, yang mengabari kamu saat gerobaknya sudah dekat.
+        </p>
+
         {errorMsg && (
           <div
             role="alert"
@@ -117,7 +122,7 @@ export default function DemandModal({
 
         <button
           type="button"
-          disabled={submitting}
+          disabled={submitting || !category}
           onClick={() => void handleSubmit()}
           className="mt-4 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0F172A] text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
         >
@@ -126,7 +131,7 @@ export default function DemandModal({
           ) : (
             <Flame className="h-4 w-4 text-[#00AA13]" />
           )}
-          Kirim Sinyal Ramai
+          Kirim Sinyal Lagi Pengen
         </button>
       </div>
     </div>

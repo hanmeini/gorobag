@@ -2,7 +2,7 @@
 
 import { BellRing, MapPin, Star, X } from "lucide-react";
 import { CategoryArt } from "@/components/illustrations";
-import { formatDistance, formatRupiah } from "@/lib/geo";
+import { formatDistance, formatEta, formatRupiah } from "@/lib/geo";
 import {
   CATEGORY_LABELS,
   STOCK_STATUS_META,
@@ -62,7 +62,7 @@ export default function VendorDetailSheet({
           <div className="mt-1 flex flex-wrap items-center gap-3 text-xs font-medium text-[#475569]">
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5 text-[#00AA13]" />
-              {formatDistance(vendor.distance_meters)} dari Anda
+              {formatDistance(vendor.distance_meters)} dari Anda • tiba {formatEta(vendor.distance_meters)}
             </span>
             {vendor.avg_rating !== null && (
               <span className="inline-flex items-center gap-1 text-[#0F172A]">
