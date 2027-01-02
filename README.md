@@ -124,4 +124,4 @@ Tersedia tombol masuk 1-klik langsung di halaman `/login`:
 
 ## Atribusi Ilustrasi
 
-Seluruh ilustrasi vektor Geroobag adalah karya orisinal tim Geroobag: ilustrasi adegan di `public/illustrations/` (`street-food.svg`, `eating-together.svg`, `deliveries.svg`, `location-search.svg`) bergaya flat cerah khas aplikasi Indonesia dengan brand hijau Geroobag `#00AA13`, serta ilustrasi kategori makanan dan logo gerobak di `src/components/illustrations.tsx`.
+Ilustrasi adegan Geroobag di `public/illustrations/` (`street-food.svg`, `eating-together.svg`, `deliveries.svg`, `location-search.svg`) dibuat khusus untuk Geroobag bergaya flat cerah khas aplikasi Indonesia dengan brand hijau `#00AA13` (penggunaan AI dinyatakan di proposal ITC 9.0), serta ilustrasi kategori makanan dan logo gerobak orisinal di `src/components/illustrations.tsx`.
